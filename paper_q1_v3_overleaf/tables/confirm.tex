@@ -1,0 +1,30 @@
+\begin{table}[!htbp]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3.0pt}
+\caption{Preregistered confirmation on fresh synthetic seeds 100--119 (48 cells per grid; same generator, cells, folds and code path as seeds 80--99). Contrasts in points with 95\% seed-cluster bootstrap intervals ($B=4{,}000$). H2 is displayed in the reverse of its registered subtraction order, so negative favors the extended stack. Primary hypotheses H1 and H2 are Holm-adjusted over the four primary contrasts ($p_{\rm H}$; bootstrap $p$ floored at $1/B$, so $p_{\rm H}\ge 4/B=.001$). Regret is mean / worst-cell gap to the original library's retrospective selector. Sources: \nolinkurl{results/ctrl4_{primary,secondary}.csv}; preregistration \nolinkurl{docs/prereg_v12_confirm.md}.}\label{tab:confirm}
+\begin{tabular}{lrrrr}
+\toprule
+Contrast & $K=4$ & $p_{\rm H}$ & $K=16$ & $p_{\rm H}$ \\
+\midrule
+\multicolumn{5}{l}{\emph{Primary (preregistered)}} \\
+H1: Stack-Cal $+$ 12 GCE $-$ GCE (OOF-acc.\ tuned) & $+1.39\;[1.17, 1.62]$ & .001 & $+0.42\;[0.36, 0.48]$ & .001 \\
+H2: Stack-Cal $-$ extended stack & $-0.11\;[-0.17, -0.05]$ & .001 & $-1.14\;[-1.24, -1.04]$ & .001 \\
+\midrule
+\multicolumn{5}{l}{\emph{Secondary (unadjusted)}} \\
+Stack-Cal $-$ GCE (OOF-acc.\ tuned) & $+1.28\;[1.04, 1.53]$ & & $-0.72\;[-0.85, -0.60]$ & \\
+Stack-Cal $-$ GCE (OOF-NLL tuned) & $+1.40\;[1.12, 1.69]$ & & $-0.99\;[-1.13, -0.84]$ & \\
+Stack-Cal $-$ GLC & $+0.45\;[0.29, 0.61]$ & & $+0.65\;[0.44, 0.92]$ & \\
+Stack-Cal $-$ stack with default GCE & $-0.04\;[-0.08, 0.01]$ & & $-0.13\;[-0.19, -0.07]$ & \\
+Stack-Cal $+$ 12 GCE $-$ stack over 12 GCE only & $+0.98\;[0.82, 1.14]$ & & $+0.09\;[0.04, 0.14]$ & \\
+Stack-Cal $+$ 12 GCE $-$ stack over GLC $+$ 12 GCE & $+0.43\;[0.32, 0.53]$ & & $+0.10\;[0.05, 0.15]$ & \\
+Stack-Cal $+$ 12 GCE $-$ CV-selected single candidate (extended) & $+0.86\;[0.74, 0.99]$ & & $+0.91\;[0.84, 0.98]$ & \\
+Stack-Cal $+$ 12 GCE $-$ GCE (oracle $(q,C)$ per run) & $+0.50\;[0.32, 0.69]$ & & $-0.18\;[-0.24, -0.11]$ & \\
+\midrule
+\multicolumn{5}{l}{\emph{Regret (mean / worst cell)}} \\
+Stack-Cal & 0.54 / 1.04 & & 0.42 / 1.04 & \\
+Stack-Cal $+$ 12 GCE & 0.43 / 0.98 & & $-0.72$ / 0.28 & \\
+GCE (OOF-acc.\ tuned) & 1.82 / 6.10 & & $-0.30$ / 1.88 & \\
+\bottomrule
+\end{tabular}
+\end{table}

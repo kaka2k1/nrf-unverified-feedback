@@ -79,3 +79,20 @@ Archived release: [doi:10.5281/zenodo.24487587](https://doi.org/10.5281/zenodo.2
   url       = {https://doi.org/10.5281/zenodo.24487587}
 }
 ```
+
+---
+
+## V13 Q1 Release (Latest Manuscript & Replication Bundle)
+
+This repository now includes the complete **V13** code, per-seed experimental results, and the Elsevier `elsarticle` LaTeX/Overleaf manuscript bundle (`paper_q1_v3_overleaf/`):
+
+| Component | Script / Path | Results |
+|---|---|---|
+| **Overleaf / LaTeX Manuscript Bundle** (`elsarticle`, 10pt, all figures & `.bib`) | `paper_q1_v3_overleaf/` | `main.tex`, `refs.bib`, `figs/` |
+| **Stack-Cal & VMS Suite** (synthetic K=4, K=16, BFCL, MetaTool, controls, ablations, DPO/SFT) | `vms_cpu.py`, `vms_real.py`, `vms_ctrl*_cpu.py`, `vms_glob_*.py`, `vms_mech_cpu.py`, `vms_ablate_cpu.py`, `v2_dpo.py`, `v3_dpo.py` | `results/v2_*`, `results/vms*`, `results/ctrl*`, `results/glob_*`, `results/mech_*`, `results/abl_*` |
+| **Real Human-Annotated Noise (CIFAR-10N)** | `vms_human_noise_cpu.py` | `results/v13_human_noise/` |
+| **Pairwise-GCE on Real LLM Feedback (BFCL & MetaTool)** | `vms_real_gce_cpu.py` | `results/v13_real_gce/` |
+| **Tuned L2RW Benchmark (1,920/1,920 cells, K=4 & K=16)** | `vms_l2rw_tuned_cpu.py` | `results/v13_l2rw_tuned/` |
+| **Holm–Bonferroni Correction (`B=100,000`) & V13 Contrasts** | `scripts/v13_*` | `results/v13_holm/`, `results/v13_contrasts/`, `results/v13_build/` |
+
+*(Note: Large recomputable frozen-embedding cache files `*.npz` are excluded from Git and automatically regenerated when running the scripts.)*

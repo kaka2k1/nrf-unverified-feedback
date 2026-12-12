@@ -1,0 +1,68 @@
+% Requires amsmath, amssymb and the proposition theorem environment.
+\section{Validation guarantees for mixture selection}
+\label{sec:vms-theory}
+
+Let $A_{jf}$ be candidate $j$'s expected accuracy on the clean validation
+distribution for its model fitted outside fold $f$, conditional on that fit.
+Let $\widehat A_j$ be the equally weighted mean of its $K$ fold accuracies,
+$A_j=K^{-1}\sum_f A_{jf}$, and $T_j$ the deployment accuracy of the
+corresponding full-data fit. Candidate $0$ is verified-only. The menu of
+$M$ candidate procedures is fixed before looking at validation scores.
+Assume that within each fold the scores, conditional on the fold's fitted
+models, are independent bounded observations from the stated clean
+validation distribution. This holds for an independent identically
+distributed holdout when all outcome-dependent fitting excludes it.
+It can also cover independent non-identical observations if the target is the
+corresponding mean of their conditional expectations. Write
+$b\ge\max_j |A_j-T_j|$ for a transfer bound. A bound on distribution
+shift plus the change in expected accuracy from refitting on all the
+clean data suffices for $b$. The latter compares $(1-1/K)n$ clean
+training examples (up to rounding) with $n$, holding the unverified pool
+fixed. A stability bound~\cite{bousquet2002stability} on refit predictions can control that difference.
+Sample size alone does not imply stability.
+
+\begin{proposition}[Oracle inequality and fallback safety]
+\label{prop:vms}
+Using Hoeffding's inequality~\cite{hoeffding1963probability}, for an independent common holdout of size $n_{\rm val}$, set
+$r=\sqrt{\log(2M/\delta)/(2n_{\rm val})}$. For $K$ overlapping training
+folds, let $n_f$ be the number of clean items in fold $f$ and set
+\[
+r=\frac1K\sum_{f=1}^K\sqrt{\frac{\log(2MK/\delta)}{2n_f}}.
+\]
+With probability at least $1-\delta$, the empirical maximizer $\hat j$
+has $\max_j A_j-A_{\hat j}\le 2r$ and
+$\max_j T_j-T_{\hat j}\le 2r+2b$. The 1-SE selector $\tilde j$
+satisfies $T_0-T_{\tilde j}\le 2r+2b$. On the same event, its regret to
+the best candidate is at most $2r+2b+s_{\hat j}$, where $s_{\hat j}$
+is the estimated paired standard error used in the decision.
+\end{proposition}
+
+The 1-SE rule returns candidate $0$ unless the empirical maximizer improves
+on it by more than $s_{\hat j}$. The standard error is an operational
+threshold computed from paired fold differences. Fold overlap and selection
+of the maximizer prevent interpreting it as a confidence level~\cite{bengio2004variance}.
+For $\epsilon>2b$, a direct one-sided bound for either selector's
+probability of losing more than $\epsilon$ to verified-only is
+\[
+\min\{1,(M-1)K\exp[-n_{\min}(\epsilon-2b)^2/2]\},
+\qquad n_{\min}=\min_f n_f ,
+\]
+with $K=1$ for an independent holdout. This bound uses paired differences
+in $[-1,1]$. The proof appears in the supplement. Neither bound gives a
+zero-loss guarantee on a finite test set. The assumptions also require
+care when the clean pool covers training domains and deployment includes
+unseen domains.
+
+\paragraph{When does validation fall back}
+If every alternative is worse than verified-only by a deployment margin
+$g=\min_{j\ne0}(T_0-T_j)>2b$, the probability of selecting any alternative
+is at most $(M-1)K\exp[-n_{\min}(g-2b)^2/2]$, truncated at one.
+A strictly increasing verified-only accuracy curve makes an exchange rate
+$R_j<1$ equivalent to $T_j<T_0$ whenever the inverse is identified.
+Thus rates below one for \emph{all} alternatives, a positive accuracy
+margin and small transfer error imply high-probability fallback as clean
+fold sizes grow. A flat curve, a near-zero margin or distribution shift
+can make the bound uninformative. The categorical MSE exchange rate in
+the supplement has the same sign interpretation for its own loss. It
+implies an accuracy ordering only with an additional link between MSE
+and decision accuracy.

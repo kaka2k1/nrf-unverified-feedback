@@ -52,6 +52,9 @@ def _acc_policy(pred, test):
 
 
 def run_one(bench, methods, tau, gamma):
+    from scipy.sparse import vstack
+    from breakeven_cpu import proba4
+
     seed_df, adapt, test = bench["seed"], bench["adapt"], bench["test"]
     obs = observable_view(adapt)
     # vocabulary from all *inputs* available at training time (no labels involved)
@@ -63,6 +66,11 @@ def run_one(bench, methods, tau, gamma):
     p_seed_fb = proba[np.arange(len(adapt)), obs.y_fb.to_numpy()]
     rows = []
     ys = seed_df.y_true.to_numpy()
+
+    def fit_score(tr, ytr, wtr, ev, yev):
+        clf = fit_lr(vstack([Xs, Xa[tr]]), np.r_[ys, ytr], np.r_[np.ones(len(ys)), wtr])
+        return proba4(clf, Xa[ev])[np.arange(len(ev)), yev]
+
     for m in methods:
         t0 = time.time()
         if m == "self_filter":  # ROPO-style: filter by the (cross-fitted) noisy-trained model's own confidence
@@ -72,9 +80,9 @@ def run_one(bench, methods, tau, gamma):
             w = np.where(ver, 1.0, np.where(q >= tau, q ** gamma, 0.0))
         else:
             labels, w, q = method_weights(m, obs, proba, tau=tau, gamma=gamma,
-                                          y_true_for_oracle=adapt.y_true.to_numpy() if m == "oracle_clean" else None)
+                                          y_true_for_oracle=adapt.y_true.to_numpy() if m == "oracle_clean" else None,
+                                          fit_score=fit_score, rng_seed=bench["meta"]["seed"])
         keep = w > 0
-        from scipy.sparse import vstack
         X = vstack([Xs, Xa[keep]])
         y = np.r_[ys, labels[keep]]
         sw = np.r_[np.ones(len(ys)), w[keep]]

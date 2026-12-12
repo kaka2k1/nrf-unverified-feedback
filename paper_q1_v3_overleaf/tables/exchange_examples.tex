@@ -1,0 +1,16 @@
+\begin{table}[!htbp]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{2.5pt}
+\caption{Illustrative verification exchange rates for Ctx-EB with BGE-small (20 paired seeds). Synthetic rows use 40\% context noise. Each estimate appears above its pointwise 95\% bootstrap interval. OOR marks a score beyond the verified-only grid; 0 is the lower grid boundary. Values use piecewise-linear inversion of the running maximum of verified-only accuracy.}\label{tab:exchange_examples}
+\begin{tabular}{lrrrr}
+\toprule
+Testbed & .02 & .05 & .10 & .25 \\
+\midrule
+Synthetic 4 actions & \shortstack[r]{\(2.29\)\\\([0.81, 4.04]\)} & \shortstack[r]{\(1.85\)\\\([1.40, 2.65]\)} & \shortstack[r]{\(2.23\)\\\([1.77, 2.61]\)} & \shortstack[r]{\(1.61\)\\\([1.43, 1.80]\)} \\
+Synthetic 16 actions & \shortstack[r]{\(8.53\)\\\([5.55, 11.71]\)} & \shortstack[r]{\(5.48\)\\\([4.63, 6.52]\)} & \shortstack[r]{\(3.91\)\\\([3.44, 4.34]\)} & \shortstack[r]{\(2.30\)\\\([2.13, 2.47]\)} \\
+BFCL & \shortstack[r]{\(7.50\)\\\([2.24, 13.15]\)} & \shortstack[r]{\(3.67\)\\\([1.72, 5.94]\)} & \shortstack[r]{\(1.83\)\\\([0.97, 2.92]\)} & \shortstack[r]{\(1.10\)\\\([0.58, 1.97]\)} \\
+MetaTool & \shortstack[r]{\(6.29\)\\\([1.50, \text{OOR}]\)} & \shortstack[r]{\(2.74\)\\\([0.80, \text{OOR}]\)} & \shortstack[r]{\(\text{OOR}\)\\\([1.20, \text{OOR}]\)} & \shortstack[r]{\(0.54\)\\\([0.02, \text{OOR}]\)} \\
+\bottomrule
+\end{tabular}
+\end{table}

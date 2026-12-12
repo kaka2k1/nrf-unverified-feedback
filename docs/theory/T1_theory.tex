@@ -1,0 +1,62 @@
+\section{Exchange rates under symmetric label noise}
+\label{sec:t1-exchange}
+
+Consider one source--context cell with $n$ independent binary labels
+$Y_i\in\{-1,1\}$ of mean $\mu$, with $|\mu|\le 1/\sqrt{2}$.
+The noisy label is $Z_i=Y_iF_i$, where the independent flips $F_i$
+are independent of the labels and have mean $b=2a-1$, with $a$ their
+probability of agreement. A set $V$ of $m$ items, fixed independently
+of the observations, reveals both labels. The other $l=n-m$ items
+reveal only $Z_i$. Write $\rho=m/n$, $v=1-\mu^2$, and $u=1-b^2\mu^2$.
+For fixed bounds $0<d<b<h<1$, estimate $b$ by
+$W=\operatorname{clip}_{[d,h]}(2K/m-1)$, where $K$ counts agreements
+in $V$. For either supplied weight $w=b$ or $w=W$, let
+\[
+ T_w=\frac{\sum_{i\in V}Y_i+w\sum_{i\notin V}Z_i}{D_w},
+ \qquad D_w=m+lw^2 .
+\]
+This is the least-squares estimator with predicted means $\mu$ and
+$w\mu$ for clean and noisy labels, respectively. A verified-only
+sample mean based on $k$ labels has mean squared error $v/k$.
+Thus for error $M$ we define the exchange rate as $R=v/(mM)$.
+
+\begin{proposition}[Binary mean exchange rate]
+\label{prop:t1-binary}
+The mean squared error is exactly
+\[
+ M=\mathbb E\left[
+   \frac{mv+lw^2u+\mu^2l^2w^2(b-w)^2}{D_w^2}\right],
+ \qquad K\sim\operatorname{Bin}\bigl(m,(1+b)/2\bigr).
+\]
+With known reliability, $R_{\rm or}=(1+x)^2/(1+cx)$ for
+$x=b^2(1-\rho)/\rho$ and $c=u/v$. This rate strictly decreases with
+$\rho$, and $\rho R_{\rm or}\to b^2v/u$ as $\rho\to0$.
+With estimated reliability, as $m\to\infty$ and $m/n\to0$,
+$\rho R_{\rm plug}\to b^2$ at $\mu=0$. At fixed $\mu\ne0$ in the
+same limit, $R_{\rm plug}\to vb^2/[\mu^2(1-b^2)]$.
+In finite samples the plug-in rate can fall below one and can increase
+with $\rho$.
+\end{proposition}
+
+\begin{proof}[Proof sketch]
+On verified items, agreement depends only on the flip, so the
+calibration statistic is independent of both sums in $T_w$.
+The conditional variance is $(mv+lw^2u)/D_w^2$ and the conditional
+bias is $\mu lw(b-w)/D_w$. Setting $w=b$ removes the bias.
+Differentiation in $x$ gives monotonicity since $1\le c\le2$.
+At $\mu=0$, the plug-in risk is $\mathbb E[D_W^{-1}]$ and
+$D_W/n\to b^2$ with its inverse bounded. At fixed $\mu\ne0$, squared
+calibration error contributes at order $1/m$ while the conditional
+variance is of order $1/n$ in the sparse-budget limit. The finite
+binomial sum gives rates below one, for example at $n=40$, $m=10$,
+$\mu=0.7$, $b=0.2$, and $[d,h]=[0.05,0.95]$. At $m=n$ the rate is
+one. Appendix~\ref{app:t1-binary} gives the full argument.
+\end{proof}
+
+At $\mu=0$, each noisy label with known reliability contributes
+exactly $b^2$ verified equivalents under this loss. The declining
+oracle rate resembles the synthetic accuracy-based curves. The
+estimated-reliability example illustrates one mechanism compatible
+with sub-unit rates such as those observed on BFCL. The model uses
+mean squared error and a single cell, so the comparison is
+qualitative and leaves the source of the empirical losses open.

@@ -1,0 +1,16 @@
+A small verification budget leaves most corrective labels unchecked.
+We use verified out-of-fold predictions to calibrate linear scorers and
+learn convex mixture weights. On the model-annotated tool benchmarks
+BFCL and MetaTool, a fixed source-shrinkage rule matches or exceeds
+Stack-Cal, and a tuned pairwise robust loss is competitive on matched
+splits. Controlled synthetic experiments identify when the mixture
+helps. Its advantage over Gold Loss Correction concentrates at higher
+noise and depends on which predictors enter the library. At sixteen
+actions, generalized cross entropy tuned on clean folds outperforms the
+original stack. Adding robust-loss candidates reverses that comparison
+on a preregistered seed block. Calibrated uniform averaging already
+recovers much of the gain over loss correction. Under uninformative
+feedback, some gain persists through ensembling clean-data fits.
+Holdout testing can certify a frozen predictor at a cost in regret.
+These results support testing a proposed library against simple fixed
+rules and validation-tuned robust losses on the intended task.

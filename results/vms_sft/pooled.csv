@@ -1,0 +1,3 @@
+testbed,rule,ref,cells,seeds,delta,lo,hi,noninferior_1pt,cells_higher
+results/vms_sft,vms_1se,verified_only,16,10,0.05874999999999998,-0.08128124999999986,0.19749999999999984,True,7
+results/vms_sft,vms_max,verified_only,16,10,-0.15625000000000047,-0.5075000000000005,0.1737812499999997,True,6

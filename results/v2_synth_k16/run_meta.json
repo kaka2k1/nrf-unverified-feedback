@@ -1,0 +1,62 @@
+{
+ "args": {
+  "setup": "synth",
+  "items": "data/bfcl_items.jsonl",
+  "annot_dir": "data/bfcl_annot",
+  "learners": [
+   "tfidf",
+   "bge_small",
+   "bge_base"
+  ],
+  "seed_start": 20,
+  "n_labels": 16,
+  "embed_batch": 16,
+  "strong_source": null,
+  "strong_share": null,
+  "seeds": 20,
+  "workers": 3,
+  "methods": [
+   "verified_only",
+   "naive",
+   "verifier_corrected",
+   "conf_filter",
+   "source_prior",
+   "ctx_eb",
+   "ca_eb",
+   "self_train",
+   "oracle_clean",
+   "ds_source",
+   "crowd_seed",
+   "ctx_crowd",
+   "mace",
+   "rgpo_style",
+   "small_loss",
+   "coteach",
+   "ctx_eb_smallloss"
+  ],
+  "cache": "results/v2_synth_k16/cache",
+  "embed_only": false,
+  "out": "results/v2_synth_k16"
+ },
+ "rhos": [
+  0.02,
+  0.05,
+  0.1,
+  0.25
+ ],
+ "rho_curve": [
+  0.0,
+  0.02,
+  0.05,
+  0.1,
+  0.15,
+  0.25,
+  0.35,
+  0.5,
+  0.75,
+  1.0
+ ],
+ "tau": 0.5,
+ "gamma": 2.0,
+ "sec": 2461.7079162597656
+}

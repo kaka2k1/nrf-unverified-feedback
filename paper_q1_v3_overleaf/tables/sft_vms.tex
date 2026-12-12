@@ -1,0 +1,20 @@
+\begin{table}[!htbp]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{2.5pt}
+\caption{Qwen3-0.6B VMS-1SE with three-fold CV and archived full-fit SFT scores for 10 matched seeds per cell. Verified-only (VO) accuracy is in percent. Changes (points) compare with VO and the strongest of the three fixed feedback rules selected on test scores. Holm adjusts across the eight 0.6B cells per reference (in the combined 16-cell SFT family, source at $\rho=.02$ has $p_{\rm H}=.102$). Fallback counts verified-only selections.}\label{tab:sft_vms}
+\begin{tabular}{llrrrrrr}
+\toprule
+Noise & $\rho$ & Verified & $\Delta$ vs VO & $p_{\rm H}$ & $\Delta$ vs feedback & $p_{\rm H}$ & Fallback \\
+\midrule
+context & 0.02 & 88.30 & 0.00 & 1.000 & +2.56 (CA-EB) & 0.016 & 10 \\
+context & 0.05 & 88.70 & 0.00 & 1.000 & +1.96 (CA-EB) & 0.195 & 10 \\
+context & 0.1 & 91.20 & +0.08 & 1.000 & -0.02 (CA-EB) & 1.000 & 5 \\
+context & 0.25 & 93.00 & -0.26 & 1.000 & -1.10 (CA-EB) & 0.375 & 6 \\
+source & 0.02 & 87.90 & 0.00 & 1.000 & +2.72 (CA-EB) & 0.047 & 10 \\
+source & 0.05 & 88.56 & +0.06 & 1.000 & +2.96 (CA-EB) & 0.016 & 9 \\
+source & 0.1 & 91.52 & +0.12 & 1.000 & -0.42 (CA-EB) & 1.000 & 4 \\
+source & 0.25 & 94.04 & -0.06 & 1.000 & -0.22 (CA-EB) & 1.000 & 8 \\
+\bottomrule
+\end{tabular}
+\end{table}

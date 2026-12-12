@@ -1,0 +1,21 @@
+\section{Problem and verification budget}
+\label{sec:problem}
+
+Let $S$ be a clean seed set and $P$ an adaptation pool of size $N$.
+Each pool item contains a query $x$, a proposed action $\tilde y$,
+a source identifier $z$ and context $c$. Verification exposes the
+reference action $y$ for items in $V\subseteq P$. Selection and training
+may use the verified reference labels and the observations on
+$U=P\setminus V$. The benchmark retains the other reference labels for
+evaluation and explicitly privileged diagnostic arms. We denote the
+verification probability by $\rho$ and the realized count by $m=|V|$.
+
+Let $\Pi_j(\rho)$ denote population test accuracy of a full fit under rule
+$j$ and $\Pi_0(\rho)$ that of verified-only at the same budget. We report
+$\Delta_j(\rho)=100[\Pi_j(\rho)-\Pi_0(\rho)]$ in percentage points. This quantity
+has a direct operating interpretation even when the verified-only
+learning curve is flat. When $\Pi_0$ is strictly increasing, the
+supplementary material also defines an equivalent verification exchange rate
+$R_j=\rho_{\rm eq}/\rho$ satisfying $\Pi_0(\rho_{\rm eq})=\Pi_j(\rho)$
+and reports descriptive examples alongside verified-only curves; all main
+comparisons use $\Delta_j(\rho)$ at matched $\rho$ and record realized $m$.

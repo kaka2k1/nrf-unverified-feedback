@@ -1,0 +1,16 @@
+\begin{table}[!htbp]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{2.5pt}
+\caption{Summary of secondary Qwen3 fine-tuning studies (details in supplement). SFT rows give verified-only (VO) fallback share, pooled $\Delta$ vs VO [95\% CI] in points, and cellwise Holm W/L vs VO. Hard-negative DPO rows show VO accuracy, naive and best feedback-arm $\Delta$ vs VO, and Holm W/L among the five feedback arms (6-arm family incl.\ seed-only at each budget).}\label{tab:sft_dpo_summary}
+\begin{tabular}{lllrl}
+\toprule
+Study & Scope & VO / Fallback & Key $\Delta$ vs VO (pts) & Holm W/L vs VO \\
+\midrule
+VMS-1SE SFT (0.6B) & 8 cells $\times$ 10 & 62/80 (77.5\%) VO & $-0.007\;[-0.225, 0.215]$ & 0/0 (16-cell) \\
+VMS-1SE SFT (1.7B) & 8 cells $\times$ 10 & 60/80 (75.0\%) VO & $+0.125\;[0.023, 0.225]$ & 0/0 (16-cell) \\
+Hard-neg.\ DPO (0.6B, $\rho=.05$) & 1 cell $\times$ 10 & 81.92\% VO & Naive -9.22, Ctx-EB+SL +1.94 & 0/0 feedback (6 arms) \\
+Hard-neg.\ DPO (0.6B, $\rho=.25$) & 1 cell $\times$ 10 & 85.58\% VO & Naive -12.90, Small-loss -0.84 & 0/2 feedback (6 arms) \\
+\bottomrule
+\end{tabular}
+\end{table}

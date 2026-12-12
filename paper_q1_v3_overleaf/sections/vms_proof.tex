@@ -1,0 +1,156 @@
+\section{Differential transfer and holdout testing}
+\label{app:vms-proof}
+
+\paragraph{Candidate selection with differential transfer}
+For a menu of $M$ procedures fixed independently of the evaluation folds,
+let $\widehat A_{jf}$ be candidate $j$'s accuracy on fold $f$, $A_{jf}$ its
+expected accuracy on the validation distribution given the fit outside
+that fold, $\widehat A_j=F^{-1}\sum_f\widehat A_{jf}$, and
+$A_j=F^{-1}\sum_f A_{jf}$. Let $\Pi_j$ be the population deployment
+accuracy of the full-data fit of candidate $j$, and set
+$j^\star\in\arg\max_j \Pi_j$. Within each fold, assume the correctness
+indicators are conditionally independent given the training information
+for that fold (including feature fitting and auxiliary data), with mean
+$A_{jf}$; overlap between training folds is allowed. Define the
+differential transfer error
+\[
+D_{jk}=(\Pi_j-\Pi_k)-(A_j-A_k),
+\]
+and assume $D_{j^\star k}\le\tau$ almost surely for every possible
+returned candidate $k$.
+
+\begin{proposition}[Candidate selection with differential transfer]
+\label{prop:vms}
+For $n_f$ clean items in fold $f$ and $\delta\in(0,1)$, let
+\[
+r=\frac1F\sum_{f=1}^{F}\sqrt{\frac{\log(2MF/\delta)}{2n_f}}.
+\]
+With probability at least $1-\delta$, the empirical maximizer $\hat j$
+satisfies $\Pi_{j^\star}-\Pi_{\hat j}\le 2r+D_{j^\star\hat j}\le 2r+\tau$.
+On the same event the VMS-1SE choice $\tilde j$ satisfies
+$\Pi_{j^\star}-\Pi_{\tilde j}\le 2r+D_{j^\star\tilde j}+s_{\hat j}$,
+where $s_{\hat j}$ is the paired threshold used in selection. For a
+single independent validation holdout, use $F=1$ and $n_1=|H|$.
+\end{proposition}
+
+\begin{proof}
+Given the training information for fold $f$, Hoeffding's
+inequality~\cite{hoeffding1963probability} bounds
+$\Pr(|\widehat A_{jf}-A_{jf}|>t)$ by $2\exp(-2n_ft^2)$, which also holds
+after averaging over the training information. With
+$t_f=\sqrt{\log(2MF/\delta)/(2n_f)}$, a union bound over the $MF$
+candidate--fold pairs and averaging the fold radii give
+$|\widehat A_j-A_j|\le r$ simultaneously for all $j$ with probability
+at least $1-\delta$. On that event, for the deployment oracle $j^\star$
+and any selected candidate $k$,
+\[
+\begin{aligned}
+\Pi_{j^\star}-\Pi_k
+  &= A_{j^\star}-A_k+D_{j^\star k} \\
+  &\le \widehat A_{j^\star}-\widehat A_k+2r+D_{j^\star k}\\
+  &\le \widehat A_{\hat j}-\widehat A_k+2r+D_{j^\star k}.
+\end{aligned}
+\]
+The first term in the last line is zero for $k=\hat j$. For VMS-1SE it
+is zero on acceptance and at most $s_{\hat j}$ on fallback, by the
+decision rule.
+\end{proof}
+
+For equal folds of size $n_f=n_{\rm clean}/F$, the sampling term is
+$2r=\sqrt{2F\log(2MF/\delta)/n_{\rm clean}}$. With five folds and
+$\delta=.05$, clean pools of 95 and 240 items give $2r=0.922$ and
+$0.580$, respectively, for the synthetic menu ($M=16$), or $0.914$ and
+$0.575$ for the annotated-task menu ($M=14$); at 80 items and $M=16$ it
+is $1.004$. Inserting the observed replication pool sizes into the
+equal-fold formula gives $0.506$--$1.057$ across the four testbeds, and
+the four-candidate SFT menu gives $0.38$--$0.65$ using its actual fold
+sizes. Against observed regrets of a few points, this bound is
+practically vacuous before transfer is added and serves only as a
+qualitative scaling description ($\sqrt{\log(M)/n_{\rm clean}}$).
+
+\paragraph{VMS-LTT and Stack-LTT}
+Condition on the training information, including feature fitting and
+fitting randomness, that fixes the predictors. On a new deployment item,
+let $I_j$ and $I_0$ denote correctness for candidate $j$ and verified-only.
+The difference $I_j-I_0$ is $1$ on a win, $-1$ on a loss and zero
+otherwise, so its expectation is $p_j^+-p_j^-$. Thus the null
+$p_j^+\le p_j^-$ is exactly the null of nonpositive accuracy advantage.
+
+Conditional on $d_j=d>0$ discordant pairs, independence and common
+item distribution give
+\[
+  W_j\mid (d_j=d)\ \sim\
+    \operatorname{Binomial}\!\left(d,\frac{p_j^+}{p_j^++p_j^-}\right).
+\]
+Under the null this success probability is at most $1/2$, so the
+upper tail is bounded by that of $\operatorname{Binomial}(d,1/2)$.
+The exact tail $p$-value therefore satisfies
+$\Pr(p_j\le t\mid d_j=d)\le t$ for $t\in[0,1]$. If $d=0$,
+$p_j=1$ gives the same validity. Averaging over $d_j$ establishes
+validity conditional on the fits. Bonferroni at $\alpha/(M-1)$
+bounds the probability of any false rejection by $\alpha$, even
+with a shared holdout. Selection of an alternative with nonpositive
+advantage requires a false rejection. Averaging over training proves
+the claim. For Stack-LTT there is one fixed alternative from the
+training side of the split, so the exact test is used directly at
+level $\alpha$.
+
+\section{VMS-Stack and the log-loss oracle comparison}
+\label{app:stack}
+
+For each clean item $i$, let $p_{ij}(y_i)$ be the probability assigned
+to its reference label by feedback rule $j$ fitted without that fold.
+For simplex weights $w$, the implementation targets
+\[
+\widehat R_\epsilon(w)=-\frac{1}{n_{\rm clean}}\sum_{i=1}^{n_{\rm clean}}
+     \log\!\left(\sum_j w_j\max\{p_{ij}(y_i),\epsilon\}\right).
+\]
+It approximately minimizes this convex objective by exponentiated
+gradient. For VMS-Stack-Cal, replace $p_{ij}$ with $g_{T_j}(p_{ij})$,
+the distribution proportional to $\max\{p_{ij}(a),10^{-9}\}^{1/T_j}$
+over the available choices $a$.
+Each $(j,T)$ with $T$ on the prespecified grid defines a fixed
+transformation of a fold-trained prediction function. The ensemble
+uses one such temperature per rule, selected using clean out-of-fold
+negative log-likelihood for that rule. Its deployed probabilities
+mix the full fits after the same transformations. With fixed
+temperatures and weights, the corresponding population loss uses
+the same clipping convention on fresh clean outcomes and
+fold-trained fits.
+
+The finite-library oracle inequality underlying Super Learner
+\cite{vanderlaan2007super,vanderlaan2006epsilon} can be applied to
+a prespecified finite grid of simplex weights with the single-rule
+vertices. For calibrated stacks take the product of that grid and
+the possible temperature vectors, so that each pair of vectors
+specifies a member of the comparison library.
+For i.i.d.\ clean observations, data-independent splits with a fixed
+positive validation fraction, and candidate fits computed from the
+training part of each split, the CV minimizer under the theorem's
+conditions has expected fold-trained excess risk bounded by a factor
+arbitrarily close to one times the oracle's expected excess risk on
+that grid, plus a term of order
+$(1+\log|\mathcal L_n|)/n_{\rm val}$ for finite library $\mathcal L_n$ and
+validation fold size $n_{\rm val}$. Auxiliary training data must
+preserve these sampling and split conditions. The theorem requires
+uniform bounds on the centered loss and on its variance relative to
+the excess risk above the population loss minimizer. Clipping gives the
+first bound, while the variance condition must also hold for the
+chosen loss and model class. For example, for a fixed convex class of
+clipped scores $q(X,Y)\in[\epsilon,1]$ with an attained population
+minimizer $q^\star$, the curvature of $-\log q$ and optimality of
+$q^\star$ give excess risk at least
+$\tfrac12\mathbb E[(q-q^\star)^2]$. The loss is $1/\epsilon$-Lipschitz
+on this interval, so the variance condition holds with constant
+$2/\epsilon^2$. A continuum interpretation needs control
+of the grid approximation, and a claim for a numerical fit needs
+control of optimization error. The stack fits its temperatures and
+weights on the same out-of-fold data. Treating the selected
+temperatures as fixed in advance would omit their contribution to
+library complexity. The finite-library comparison is for the joint
+CV minimizer on the grid. To apply it to the staged fit requires
+accounting for the gap between its objective value and the joint
+minimum, in addition to discretization and numerical optimization.
+This comparison targets fold-trained log-loss. Transferring it to
+the full-data fits or to classification accuracy calls for further
+assumptions.

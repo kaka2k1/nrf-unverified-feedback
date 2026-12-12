@@ -1,0 +1,19 @@
+\begin{table}[!htbp]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{2.5pt}
+\caption{Mean / worst-cell regret (points) against the per-seed retrospective selector. Each testbed uses its own matched menu, including fixed shrinkage variants. The supplement lists all arms. Dashes indicate GLC was outside the menu.}\label{tab:vms_regret}
+\begin{tabular}{lrrrr}
+\toprule
+Method & Synthetic 4 & Synthetic 16 & BFCL & MetaTool \\
+\midrule
+Verified-only & 8.24 / 20.52 & 19.95 / 35.82 & 1.52 / 2.42 & 1.27 / 2.02 \\
+Verifier-corrected & 6.00 / 11.64 & 3.05 / 5.65 & 1.46 / 1.62 & 1.12 / 1.70 \\
+Ctx-EB & 2.57 / 6.25 & 2.31 / 9.33 & 1.38 / 1.52 & 0.99 / 1.75 \\
+Small-loss & 2.13 / 3.59 & 1.44 / 2.88 & 1.77 / 1.82 & 1.08 / 1.97 \\
+GLC & 0.93 / 2.40 & 0.93 / 3.16 & \textemdash & \textemdash \\
+VMS-1SE & 1.45 / 2.87 & 1.14 / 2.33 & 1.16 / 1.67 & 1.07 / 1.85 \\
+VMS-max & 1.36 / 2.29 & 1.14 / 2.33 & 1.13 / 1.45 & 1.00 / 1.73 \\
+\bottomrule
+\end{tabular}
+\end{table}

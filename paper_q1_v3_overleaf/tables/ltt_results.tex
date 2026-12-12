@@ -1,0 +1,37 @@
+\begin{table}[!htbp]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{1.2pt}
+\caption{Holdout-tested fallback variants ($\alpha=0.1$, one-sided exact sign test). Panel A summarizes the earlier $h=0.3$ full-refit runs (VMS-LTT on seeds 20--39 with Bonferroni $M-1=15$; lexical Stack-LTT on seeds 60--79, 24 cells). Panel B varies holdout fraction $h\in\{0.2,0.3,0.5\}$ on standard $K=4$ and $K=16$ (seeds 60--79, 960 runs/grid), comparing unguaranteed full-data refits (\texttt{ltt\_full}) against deploying the holdout-tested predictor covered by Proposition~1 of the main paper (\texttt{ltt\_tested}). Panel C reports behavior under uninformative feedback (\texttt{uninformative:1.0}, seeds 80--99, 240 runs/grid), where true Stack-Cal minus VO is $+0.20$ pts at $K=4$ (near-null) and $+1.07$ pts at $K=16$ (non-null; measures low-signal behavior rather than $\alpha$-control), Panel D reports an exact placebo LTT null at $K=4$, $h=0.3$ (seeds 80--99, 240 runs per condition): each holdout item's Stack-Cal/VO correctness pair is randomly swapped, so the discordant count is Binomial$(d,1/2)$ by construction; this checks the implementation and discreteness of the sign test, not the risk of deployed refits. Swap masks depend only on the seed and are shared across cells within a seed, so runs are dependent and intervals are seed-cluster bootstrap intervals: placebo pass rates are $11/240=4.58\%$ (seed-cluster bootstrap 95\% CI $[2.08, 7.92]$, 8 of 20 seeds with any pass) under context:0.4 and $0/240$ under uninformative feedback, where only $1.4$ discordant holdout pairs are available on average (versus $7.1$), so that check is power-limited. Pass gives the LTT pass share; VO fall.\ gives the verified-only fallback share; Regret is mean / worst-cell; False sw.\ counts passed runs scoring strictly below VO on test.}\label{tab:ltt_results}
+\begin{tabular}{lrrrrrrr}
+\toprule
+Setting & $h$ & Pass & VO fall. & Refit reg. & Refit sw. & Test reg. & Test sw. \\
+\midrule
+\multicolumn{8}{l}{\emph{Panel A: Earlier $h=0.3$ full-refit runs}} \\
+VMS-LTT ($K=4$, 48 cells) & 0.3 & \textemdash & 81.5\% & 6.43 / 11.62 & 7/960 (0.73\%) & \textemdash & \textemdash \\
+VMS-LTT ($K=16$, 48 cells) & 0.3 & \textemdash & 20.4\% & 4.86 / 10.89 & 0/960 (0.00\%) & \textemdash & \textemdash \\
+Stack-LTT (Lex $K=4$) & 0.3 & 44.6\% & 55.4\% & 3.88 / 7.35 & 3/480 (0.63\%) & \textemdash & \textemdash \\
+Stack-LTT (Lex $K=16$) & 0.3 & 92.9\% & 7.1\% & 1.46 / 6.13 & 0/480 (0.00\%) & \textemdash & \textemdash \\
+\midrule
+\multicolumn{8}{l}{\emph{Panel B: Stack-LTT holdout redesign, full refit vs.\ tested predictor (960 runs/grid)}} \\
+$K=4$ (seeds 60--79) & 0.2 & 30.4\% & 69.6\% & 5.56 / 10.30 & 4/960 (0.42\%) & 7.56 / 12.70 & 0/960 (0.00\%) \\
+$K=4$ (seeds 60--79) & 0.3 & 44.9\% & 55.1\% & 4.39 / 10.11 & 5/960 (0.52\%) & 6.65 / 13.32 & 0/960 (0.00\%) \\
+$K=4$ (seeds 60--79) & 0.5 & 80.1\% & 19.9\% & 1.59 / 3.56 & 5/960 (0.52\%) & 4.64 / 8.00 & 2/960 (0.21\%) \\
+$K=16$ (seeds 60--79) & 0.2 & 84.1\% & 15.9\% & 2.96 / 10.15 & 0/960 (0.00\%) & 4.51 / 13.00 & 0/960 (0.00\%) \\
+$K=16$ (seeds 60--79) & 0.3 & 96.4\% & 3.6\% & 0.86 / 4.26 & 0/960 (0.00\%) & 2.67 / 6.27 & 0/960 (0.00\%) \\
+$K=16$ (seeds 60--79) & 0.5 & 99.7\% & 0.3\% & 0.40 / 1.37 & 0/960 (0.00\%) & 3.45 / 6.22 & 0/960 (0.00\%) \\
+\midrule
+\multicolumn{8}{l}{\emph{Panel C: Uninformative feedback (seeds 80--99, 240 runs/grid)}} \\
+$K=4$ ($\Delta_{\rm VO}=+0.20$) & 0.2 & 0.00\% & 100.0\% & 0.84 / 1.88 & 0/240 (0.00\%) & 3.09 / 4.25 & 0/240 (0.00\%) \\
+$K=4$ ($\Delta_{\rm VO}=+0.20$) & 0.3 & 0.42\% & 99.58\% & 0.84 / 1.88 & 1/240 (0.42\%) & 4.83 / 6.17 & 0/240 (0.00\%) \\
+$K=4$ ($\Delta_{\rm VO}=+0.20$) & 0.5 & 2.08\% & 97.92\% & 0.85 / 1.96 & 3/240 (1.25\%) & 9.17 / 12.11 & 1/240 (0.42\%) \\
+$K=16$ ($\Delta_{\rm VO}=+1.07$) & 0.2 & 2.08\% & 97.92\% & 0.87 / 1.32 & 0/240 (0.00\%) & 6.53 / 7.77 & 0/240 (0.00\%) \\
+$K=16$ ($\Delta_{\rm VO}=+1.07$) & 0.3 & 2.50\% & 97.50\% & 0.87 / 1.37 & 1/240 (0.42\%) & 10.82 / 12.57 & 0/240 (0.00\%) \\
+$K=16$ ($\Delta_{\rm VO}=+1.07$) & 0.5 & 6.67\% & 93.33\% & 0.83 / 1.37 & 2/240 (0.83\%) & 20.65 / 23.46 & 2/240 (0.83\%) \\
+\midrule
+\multicolumn{8}{l}{\emph{Panel D: Exact placebo LTT null ($K=4$, seeds 80--99, 240 runs/condition)}} \\
+Placebo, context:0.4 feedback & 0.3 & 4.58\% & \textemdash & \textemdash & \textemdash & \textemdash & \textemdash \\
+Placebo, uninformative feedback & 0.3 & 0.00\% & \textemdash & \textemdash & \textemdash & \textemdash & \textemdash \\
+\bottomrule
+\end{tabular}
+\end{table}

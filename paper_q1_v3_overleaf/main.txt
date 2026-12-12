@@ -1,0 +1,1802 @@
+Highlights
+Learning Linear Tool-Selection Scorers from Noisy Labels with a Small Verification Budget
+Phong Quyet Dao, Than Le
+• Calibrated stacking (VMS-Stack-Cal) combines verified out-of-fold calibration and convex mixture
+weights for noisy corrective feedback.
+• On preregistered fresh synthetic seeds (100–119), extending the library with GCE candidates beats
+both OOF-tuned GCE and the base stack (Holm p = .001).
+• On five disjoint human-annotated CIFAR-10N blocks, Stack-Cal (28.47%) and Stack-Cal + GCE
+(28.53%) outperform all baselines (+0.40 to +3.73 pp).
+• On model-annotated BFCL and MetaTool benchmarks, a fixed source-shrinkage rule matches or exceeds
+stacking, establishing an explicit real-data boundary condition.
+
+Learning Linear Tool-Selection Scorers from Noisy Labels with a Small
+Verification Budget
+Phong Quyet Daoa,∗, Than Leb
+a Wisdom Research, Ho Chi Minh City, Vietnam
+b Institute of Engineering and Technology, Thu Dau Mot University, Thu Dau Mot, Vietnam
+
+Abstract
+A small verification budget leaves most corrective labels unchecked. We use verified out-of-fold predictions to
+calibrate linear scorers and learn convex mixture weights. On the model-annotated tool benchmarks BFCL
+and MetaTool, a fixed source-shrinkage rule matches or exceeds Stack-Cal, and a tuned pairwise robust loss
+is competitive on matched splits. Controlled synthetic experiments identify when the mixture helps. Its
+advantage over Gold Loss Correction concentrates at higher noise and depends on which predictors enter the
+library. At sixteen actions, generalized cross entropy tuned on clean folds outperforms the original stack.
+Adding robust-loss candidates reverses that comparison on a preregistered seed block. Calibrated uniform
+averaging already recovers much of the gain over loss correction. Under uninformative feedback, some gain
+persists through ensembling clean-data fits. Holdout testing can certify a frozen predictor at a cost in regret.
+These results support testing a proposed library against simple fixed rules and validation-tuned robust losses
+on the intended task.
+Keywords: Tool-using agents, Noisy-label learning, Calibrated stacking, Verification budget, Generalized
+cross entropy, Gold Loss Correction
+
+1. Introduction
+A tool-selection scorer ranks the available tool names for a query [1, 2]. A proposed correction supplies a
+training label, but verifying each correction can be costly. Checking a small subset provides trusted labels
+and evidence about where the remaining labels may be useful. We study linear scorers fitted on fixed features
+in this label-noise setting [3]. Unverified corrections are tool-name labels.
+At a given verification budget, training rules differ in how they use unverified labels. We use clean
+out-of-fold predictions to temperature-scale the candidate scorers and fit convex mixture weights. This yields
+VMS-Stack-Cal, a calibrated stack over a library of linear scorers trained with different feedback rules. We
+compare it to its constituent rules, to accuracy-based selection from the same library, to ablation and baseline
+controls, and to holdout-tested fallback variants (VMS-LTT and Stack-LTT).
+In a self-registered held-out-seed repeat on the same synthetic generator and item pools used during
+development, combining Gold Loss Correction (GLC) [4] with calibrated convex mixing (Figure 1) improves
+pooled accuracy over GLC alone by +0.41 [0.20, 0.64] and +0.67 [0.48, 0.89] points (K = 4 and K = 16),
+concentrated at 40% nominal noise, and achieves the lowest mean regret on both synthetic grids (Figure 2).
+Across two subsequent synthetic seed blocks (K = 4/K = 16, including a second author-designed generator
+with query-wording-dependent lexical noise), Stack-Cal repeats its margin over GLC, while on the modelannotated BFCL and MetaTool benchmarks [5, 6] a simple fixed shrinkage rule (source_prior@0.5) matches
+or outperforms stacking.
+Ablations clarify what drives these gains and where limits lie. Calibration is decisive because L2-regularized
+candidates are underconfident (T < 1 in nearly all fits), and log-loss probability mixing outperforms hard
+voting and uniform averaging; however, at K = 16, calibrated uniform averaging already accounts for
+roughly 60% of the gain over GLC, with learned weights contributing about 0.3 points. A shared global
+∗ Corresponding author.
+
+Email addresses: quyetphonga3@gmail.com (Phong Quyet Dao), ledinhthan@tdmu.edu.vn (Than Le)
+
+Preprint submitted to Neural Networks
+
+December 12, 2026
+
+temperature improves modestly over per-candidate scaling at K = 16, an effect reproduced when the shared
+temperature is chosen by pooled individual-candidate NLL instead of mixture NLL (with a small advantage
+for the shared temperature), consistent with parameter tying rather than the selection criterion; it shows
+no advantage at K = 4 or on BFCL and MetaTool. Under uninformative feedback, Stack-Cal avoids
+GLC’s drop below verified-only, indicating that part of its benefit over verified-only arises from ensembling
+and calibrating clean-data fits rather than from noisy labels. Against stronger baselines, an M -parameter
+log-linear pool slightly exceeds Stack-Cal at sixteen actions, and generalized cross entropy (GCE) with (q, C)
+tuned on the clean folds beats the base Stack-Cal at K = 16 (but not at K = 4); adding the GCE fits to
+the Stack-Cal library reverses this gap on both grids (Section 7.6), so the method is only as strong as its
+candidate library. For safety gating, Learn then Test [7] guarantees finite-sample error control only for frozen
+holdout predictors at heavy regret cost, whereas practical full-data refits lack finite-sample guarantees, and
+uninformative-feedback pass rates measure low-signal behavior rather than α-control; as an implementation
+check, an exact placebo null in which the two compared predictors are exchangeable by construction passes
+in 4.58% of context:0.4 runs at K = 4 (α = 0.1, seed-cluster CI [2.08, 7.92]). Secondary Qwen3 [8] SFT/DPO
+checks mostly returned verified-only.
+2. Related work
+Tool-use agents and noisy objectives. Language-model tool use has been studied on API benchmarks and
+instruction-tuned tool callers [1, 2, 5, 6]; here we isolate the downstream routing step of ranking candidate
+tool names from noisy post-deployment feedback [3]. Forward and backward loss correction model a classtransition matrix [9], and confident learning estimates joint label-noise structure to prune errors [10]. Gold
+Loss Correction uses a small trusted set to estimate a transition matrix [4], alongside earlier trusted-set label
+cleaning approaches [11]. Our verifier-corrected baseline replaces the observed labels of verified items and keeps
+all other labels. The synthetic linear grid evaluates GLC with a linear softmax head and a transition matrix
+estimated from the trusted training subset. Generalized cross entropy (GCE) [12], symmetric cross entropy
+and early-learning regularization modify the learning objective [13, 14]. DivideMix updates a learned noise
+partition and uses semi-supervised training [15]. Our small-loss and co-teaching-style arms use cross-fitted
+scores and repeated split filtering, inspired by deep Co-teaching [16]. We include standalone GCE controls on
+the same linear softmax learners (default q = 0.7 trails Stack-Cal by 1.0–1.2 points, while GCE with (q, C)
+tuned on the clean folds beats it at K = 16 but not at K = 4, and adding GCE fits to the Stack-Cal library
+reverses the K = 16 gap; Table 13), while full Co-teaching, Co-teaching+ [17], and DivideMix require separate
+two-network or semi-supervised training loops and remain outside the comparisons. We fit a full-batch
+L2RW [18] with the verified seed set as the trusted set (it improves on verified-only but trails Stack-Cal by
+4–11 points; Table 13) but not Meta-Weight-Net or MentorNet [19, 20]. These learn how to weight examples
+within a fit, while VMS validates a finite set of complete fitting rules. Meta Label Correction jointly learns a
+label-correction network and a predictor using a trusted validation set [21]. Our comparisons omit it because
+the library uses separately fitted linear scorers. MLC would require a separate bilevel training baseline.
+Validation, stacking and calibration. VMS applies cross-validation for estimator selection to a menu of
+feedback rules [22, 23]. Stacked generalization, stacked regressions, and adaptive mixtures of local experts
+learn combinations of predictors or experts [24, 25, 26]. Super Learner gives a framework for fitting such
+combinations by cross-validated risk minimization [27], and stacking predictive distributions by proper scoring
+rules (such as the logarithmic score) has been studied for misspecified model ensembles [28]. Our stack
+uses log-loss on candidate probabilities after applying temperature scaling [29, 30], connecting to supervised
+probability calibration [31, 32] and ensemble uncertainty calibration [33]. The original stacking works and
+temperature scaling supply the components of the method. We compare to uncalibrated stacking on the same
+candidates. Breiman’s least-squares regression stack and Guo et al.’s post-processing of standalone neural
+classifiers address different prediction setups. Learn then Test motivates the separate holdout variants for
+risk control [7].
+Learning from multiple sources. Dawid–Skene, Raykar-style methods, MACE and crowd layers estimate
+annotator error structure [34, 35, 36, 37]. Reliability can depend on the item [38]. Our fixed-rule grids
+include adapted EM, classifier-prior and MACE-style baselines where the label spaces support them. Each
+
+2
+
+learner receives one feedback label per item, which limits both the information available to these methods
+and comparability to dense crowdsourced aggregation. Snorkel learns a label model from overlapping and
+potentially dependent labeling functions [39]. We omit it as a baseline because feeding the overlapping
+labeling-function outputs to the label model would change the single-feedback-per-item protocol. We did not
+train a differentiable crowd layer or supply multiple annotations to an ensemble at training time.
+Estimation and preference learning. Prediction-powered inference and PPI++ correct statistical estimates
+using a small labeled set and a larger pool of predictions [40, 41]. Their control-variate logic is relevant to this
+design. We did not evaluate a prediction-powered learning objective. For preference learning, direct preference
+optimization uses a reference policy [42], rDPO corrects preference flips, and conservative DPO smooths
+preference labels [43, 44]. ROPO and RGPO change how preferences contribute to alignment [45, 46]. Our
+RGPO-style fixed arm borrows a scalar source weight in supervised classification. We did not implement these
+robust preference objectives. The separate DPO v3 experiment uses hard negatives and a chosen-completion
+likelihood term to revisit the original protocol.
+3. Problem and verification budget
+Let S be a clean seed set and P an adaptation pool of size N . Each pool item contains a query x, a
+proposed action ỹ, a source identifier z and context c. Verification exposes the reference action y for items in
+V ⊆ P . Selection and training may use the verified reference labels and the observations on U = P \ V . The
+benchmark retains the other reference labels for evaluation and explicitly privileged diagnostic arms. We
+denote the verification probability by ρ and the realized count by m = |V |.
+Let Πj (ρ) denote population test accuracy of a full fit under rule j and Π0 (ρ) that of verified-only at
+the same budget. We report ∆j (ρ) = 100[Πj (ρ) − Π0 (ρ)] in percentage points. This quantity has a direct
+operating interpretation even when the verified-only learning curve is flat. When Π0 is strictly increasing,
+the supplementary material also defines an equivalent verification exchange rate Rj = ρeq /ρ satisfying
+Π0 (ρeq ) = Πj (ρ) and reports descriptive examples alongside verified-only curves; all main comparisons use
+∆j (ρ) at matched ρ and record realized m.
+4. Methods
+Fixed rules. Every rule uses the clean seed set. Verified-only keeps V with its reference labels. Naive keeps
+all pool feedback as supplied, including the original labels on verified rows. Verifier-corrected retains every
+pool item and substitutes reference labels on V . This supplies a baseline for the practical choice of using all
+available information.
+Reliability rules estimate qi = Pr(ỹi = yi | observations). They generally give verified items weight one and
+use their reference label. For unverified items, they use the supplied label with weight qi2 ⊮(qi ≥ 0.5). Source
+prior pools verified correctness within source using Beta smoothing. Ctx-EB shrinks each source–context cell
+towards an additive logit prior and estimates shrinkage from verified counts. CA-EB calibrates the Ctx-EB
+score and the seed model’s confidence in the feedback label on verified items. Small-loss filters feedback using
+predictions from the opposite half of the pool. Co-teaching-style iterates split filtering. The fixed-rule grids
+also test self-training, confidence filtering, adapted crowd models and a cross-fitted Ctx-EB plus small-loss
+hybrid.
+Gold Loss Correction. For the synthetic linear softmax learner, we adapt Gold Loss Correction (GLC) [4]. We
+fit a preliminary classifier on unverified feedback labels. Let Cij be the mean probability this classifier assigns
+to feedback class j across trusted examples of true class i in S ∪ V . A class absent from the trusted data uses
+a uniform (︁row.
+regression uses cross-entropy on trusted examples and the forward-corrected
+)︁
+∑︁ The final softmax
+loss − log
+p
+(i
+|
+x)C
+on
+unverified
+feedback. VMS estimates C afresh in each training fold.
+θ
+iỹ
+i
+The clean-feedback filter is a privileged diagnostic. It retains rows whose supplied feedback agrees with
+the reference, including the cases in which this check requires hidden labels. It drops verified disagreements
+rather than replacing their labels. It measures one filtering policy with extra information and can have lower
+accuracy than another policy.
+
+3
+
+Candidate mixtures. The linear-learner menu contains verified-only, naive, verifier-corrected, source prior,
+Ctx-EB, CA-EB, small-loss and co-teaching-style. The synthetic menu also includes GLC and a pretrain–
+finetune baseline (ptft). That baseline first fits on the clean seed and all adaptation labels, substituting
+reference labels on verified rows. It then starts from those parameters and refits on clean examples with
+an L2-SP penalty toward the pretrained weights. BFCL and MetaTool use a pairwise scorer with variable,
+item-specific candidate sets. Their menus use the same base rules, with probabilities normalized over each
+item’s candidates. The linear menus include versions of naive, Ctx-EB and source prior whose unverified
+weights are multiplied by λ ∈ {0.25, 0.5}. This gives M = 16 synthetic candidates and M = 14 on BFCL
+and MetaTool. Shrinkage leaves each rule’s handling of verified rows intact, including naive’s use of the
+supplied label there. The SFT selector has a separate menu consisting of verified-only, source prior, Ctx-EB
+and CA-EB.
+Clean cross-validation. Split S ∪ V into F approximately equally sized random folds (F = 5 for linear
+learners; F denotes the number of folds and K the number of actions). For each fold, remove its items from
+supervised training and from the pool used to estimate reliability. In particular, a held-out verified item’s noisy
+counterpart is removed as well. Train the seed scorer on the fold’s seed training subset, re-estimate reliability
+and fit each candidate. Evaluate only on the held-out clean reference labels. Frozen BGE embeddings and
+the training-pool TF-IDF representation are reused across folds. The latter can include held-out text in its
+vocabulary and document frequencies while excluding the held-out labels from all supervised fitting. Each
+clean item contributes a label and one out-of-fold predictive distribution per candidate.
+Calibrated stacking. For each candidate j, let pij be its out-of-fold distribution for item i. For a distribution
+p over item-specific choices a, define
+max{p(a), 10−9 }1/T
+gT (p)(a) = ∑︁
+.
+−9 }1/T
+b max{p(b), 10
+Choose one scalar Tj per candidate to minimize mean out-of-fold negative log-likelihood, with the assigned
+−9
+−1+q/20
+reference-label probability
+: q = 0, . . . , 40}. Then fit
+∑︁ floored at 10 inside the log. The grid is {10
+simplex weights wj ≥ 0, j wj = 1 on those same clean predictions and labels, minimizing
+⎛
+⎞
+∑︂
+∑︂
+1
+log⎝
+wj max{gTj (pij )(yi ), 10−6 }⎠ .
+−
+|S ∪ V | i
+j
+The exponentiated-gradient optimizer starts at uniform weights and uses 2,000 iterations at step size 0.5.
+On a new item, apply the learned temperatures to each candidate’s full-data distribution pfull
+and predict
+j
+∑︁
+with arg maxa j wj gTj (pfull
+)(a).
+Uncalibrated
+VMS-Stack
+mixes
+the
+original
+distributions
+and
+uses their
+j
+out-of-fold reference-label probabilities in the same weight objective. The temperatures and weights use
+only clean validation labels. Candidate training can use the observable feedback according to its rule.
+Because temperature scaling [29, 30] of a single candidate is strictly monotonic in its logits and leaves its
+argmax unchanged, scaling acts only by rebalancing the candidates’ confidence scales [31, 32] entering convex
+mixing [26, 28].
+In the ablation controls, the single global-temperature variant (abl_global_T) differs from per-candidate
+Stack-Cal in three coupled ways: it shares one scalar T , searches a coarser 11-point grid {10−1+q/5 : q =
+0, . . . , 10} instead of 41 points with 500 instead of 2,000 exponentiated-gradient steps per grid point, and
+chooses T to minimize the mixture’s out-of-fold negative log-likelihood rather than each candidate’s individual
+out-of-fold NLL. To isolate these factors, we evaluate a factorial grid crossing 11- vs. 41-point grids and
+500 vs. 2,000 EG steps (g_T11_eg500, g_T41_eg500, g_T11_eg2000, g_T41_eg2000, plus post-selection refit
+g_T11_refit2000), a shared global temperature chosen by pooled individual candidate OOF NLL (g_indiv),
+per-candidate 11-point scaling (pc_T11), and per-candidate temperatures tuned directly to minimize mixture
+OOF NLL via two coordinate-descent sweeps (pc_mixnll).
+We also test mechanism comparators from the same OOF predictions: weighted hard voting using
+Stack-Cal weights on candidate argmax one-hot predictions (mech_wvote, testing hard vs. soft aggregation
+at fixed weights), uniform calibrated averaging of the top-3 candidates by CV accuracy (mech_topk_cv),
+4
+
+majority voting of those top-3 CV candidates (mech_topk_vote), an OOF-accuracy-maximizing stacker via
+300 local Dirichlet steps initialized at Stack-Cal weights (mech_accstack), a multinomial-logistic meta-learner
+stacker on tempered log-probabilities, run on fresh seeds 80–99 (logit_stack; C ∈ {0.01, 0.1, 1} by 3-fold
+CV), and shrunk weights 0.8 w + 0.2/M (mech_shrinkw). On fresh synthetic seeds, baseline controls add
+CV-tuned GLC choosing Creg ∈ {0.3, 1, 3, 10} × Cdefault by clean OOF accuracy (glc_tuned), an oracle-C
+GLC upper bound taking the best test accuracy over the same Creg grid in each run (glc_oracleC), fivebootstrap bagged GLC resampling the entire adaptation pool including verified rows (glc_bag, resampled
+V +U ) alongside proper U -only bagging keeping S and V fixed (glc_bag2), raw and calibrated uniform
+averages of {GLC, small-loss, co-teaching} (unif3_raw, unif3_cal), Stack-Cal replacing default GLC with
+glc_bag (stack_cal_glcbag), Stack-Cal with glc_bag plus all three extra-Creg GLC fits added to the library
+(stack_cal_plus), and a Generalized Cross Entropy baseline (q = 0.7, linear softmax on the same features
+and L2 scale) [12]; on BFCL and MetaTool, unif_top3cv_cal averages the top-3-CV calibrated candidates.
+The top-3 ablation (abl_top3) selects the three largest-weight members from the full Stack-Cal fit and refits
+per-candidate temperatures and weights on that three-member subset. Figure 1 summarizes the calibrated
+stacking workflow.
+Further synthetic baselines on seeds 80–99 use the same features,
+∑︁ L2 scale Creg , folds, and Stack-Cal
+temperatures. The M -parameter log-linear pool predicts ∝ exp( m am log p̃m ) with am ≥ 0 fitted by
+L-BFGS-B on the clean out-of-fold NLL. The multinomial-logistic stacker takes all candidates’ tempered
+log-probabilities as features, with C ∈ {0.01, 0.1, 1} or the wider grid {10−4 , . . . , 1} chosen by 3-fold CV.
+GCE is trained on seed rows plus all adaptation rows, using verified labels where available and feedback
+labels otherwise, over the grid q ∈ {0.3, 0.5, 0.7, 0.9} and C-multiplier ∈ {0.3, 1, 3}; (q, C) is chosen either on
+test accuracy (an optimistic reference) or by accuracy or NLL on the Stack-Cal clean out-of-fold pool, where
+each fold’s GCE is trained without that fold’s items. The GCE-extended libraries add the default GCE or
+all 12 grid fits as candidates, with out-of-fold predictions produced in the same folds. L2RW [18] runs 500
+full-batch gradient steps (learning rate 1, L2 weight 1/(Creg n)) from zero. At each step every unverified row
+gets weight max(0, ⟨gi , ḡclean ⟩), normalized to sum 1, where gi is the gradient of its feedback-label loss and
+ḡclean that of the mean loss on seed plus verified rows (the trusted set). A uniform-weight run of the same
+optimizer (l2rw_uniform) checks the optimizer. We did not tune L2RW’s step size or schedule, so it may be
+under-tuned. The blind uniform comparator averages all library candidates with Stack-Cal temperatures
+(unif_all_cal) or untempered (unif_all_raw).
+Clean seed S +
+Pool P = V ∪ U
+(feedback ỹ, z, c)
+
+F -fold clean
+CV on S ∪ V
+Fit M candidates {pij }
+(using U and Vtrain )
+
+OOF calibration & mixing
+Fit Tj (NLL on S ∪ V ),
+fit wj on gTj (pij )
+
+Full-data refit {pfull
+}
+j
+arg maxa
+
+∑︁
+j
+
+wj gTj (pfull
+)(a)
+j
+
+(or LTT holdout gate)
+
+Figure 1: Overview of VMS-Stack-Cal. Only verified labels in S ∪ V enter temperature calibration and convex mixture-weight
+fitting on out-of-fold predictions; deployment applies the learned (Tj , wj ) to full-data candidate fits (with an optional holdout
+LTT gate for frozen predictors).
+
+ˆ︁jf denote accuracy of candidate j on fold f and choose ĵ by mean fold
+Accuracy-based selection. Let A
+accuracy, breaking ties in favour of candidate
+√ 0 (verified-only) when present. This is VMS-max. For VMS-1SE
+ˆ︁ − A
+ˆ︁0f and s = sd(df )/ K. Select ĵ only if d > s , and otherwise select 0. VMS-lite
+use df = A
+ĵ
+ĵ
+ĵf
+uses the maximum-accuracy criterion on the eight base rules at full weight, omitting shrinkage, GLC and
+pretrain–finetune. The final fit uses all training data available to the selected rule. VMS-SFT is lookup
+selection over archived full fits, using the archived same-seed SFT arm’s test accuracy for the selected rule.
+Learning to reweight.. The synthetic L2RW implementation uses full-batch gradient descent from zero. Each
+unverified item’s weight is the positive part of its loss gradient’s inner product with the mean clean gradient.
+Positive weights are normalized to sum to one. The update sums mean clean loss, weighted unverified loss and
+an L2 penalty with coefficient 1/(Cn). The original control takes 500 updates of size one. The confirmation
+protocol retains 500 updates and selects the step size from {0.3, 1, 3} by pooled clean five-fold log-loss before
+full refitting.
+
+5
+
+5. What clean validation can establish
+Selection and
+differential transfer. Cross-validation over a fixed library of M rules compares fold estimates
+ˆ︁j = K −1 ∑︁ A
+ˆ︁
+A
+f jf against population deployment accuracy Πj of each full-data fit [22, 47, 23]. With clean
+validation sizes nclean of 80–240 items, standard Hoeffding union-bound selection radii (2r = 0.506–1.057) are
+practically vacuous relative to observed regrets of a few points, and depend on an uncontrolled differential
+transfer term Djk = (Πj − Πk ) − (Aj − Ak ) capturing relative accuracy shifts between fold fits and full-data
+deployment. We state the formal differential-transfer bound (Proposition S1 of the supplement) and its proof
+in the supplement; the empirical comparisons provide the main evidence.
+VMS-LTT on an independent holdout. We adapt Learn then Test [7] to paired accuracy. For the guarantee,
+split off a clean holdout H before feature fitting, training or tuning. Withhold its inputs, labels and noisy
+counterparts and freeze the fitted predictors, including verified-only, before scoring H. For each alternative j,
+let Wj count holdout pairs on which only j is correct, and Lj pairs on which only verified-only is correct. Let
+−
+p+
+j and pj be the respective probabilities on a fresh deployment item, conditional on the frozen fits. For
++
+H0j : pj ≤ p−
+j , use the one-sided exact sign test (the exact paired McNemar test), with dj = Wj + Lj and
+{︄
+pj =
+
+Pr(Binomial(dj , 1/2) ≥ Wj ) , dj > 0,
+1,
+dj = 0.
+
+VMS-LTT selects the candidate with highest holdout accuracy among the rejections at pj ≤ α/(M − 1), with
+a fixed tie rule, and returns verified-only if there are no rejections.
+Proposition 1 (Holdout error control). Suppose the clean holdout items are i.i.d. from the deployment
+distribution conditional on the information that fixes the menu and prediction functions. For α ∈ (0, 1) and
+M ≥ 2, the probability that VMS-LTT selects a frozen alternative with population accuracy at most that of
+the frozen verified-only predictor is at most α.
+This bound is a direct application of the standard textbook one-sided exact binomial sign test with
+Bonferroni correction across the M − 1 alternatives.
+Corollary (Stack-LTT). Fit a single Stack-Cal predictor using only the training side of an outer split, including
+its inner cross-validation, and compare it to verified-only on the outer holdout. Under the same assumptions,
+the one-sided exact test at level α bounds the probability of selecting the frozen stack when its accuracy is at
+most that of the frozen verified-only predictor by α. This is the single-hypothesis case of Proposition 1.
+Proofs and the experiment protocol are in the supplement. Overlapping training folds can induce
+dependence among pooled out-of-fold outcomes. Crucially, the guarantees in Proposition 1 and the Stack-LTT
+corollary apply only to the frozen holdout-tested predictors (ltt_tested) evaluated on an independent i.i.d.
+holdout from the deployment distribution. In our experiments, ltt_full deploys full-data refits selected
+by those holdout decisions, for which there is only empirical evidence and no finite-sample α-control proof;
+moreover, TF-IDF vocabularies are constructed before the outer split, and the holdout (seed plus verified
+adaptation rows) differs in domain composition from the test target (seen plus unseen domains). Extending
+finite-sample α-control to deployed refits would require an explicit transfer argument that is not proved here.
+VMS-1SE uses a heuristic fold-based threshold with no finite-sample test level [48].
+The supplementary holdout-testing table reports both the earlier h = 0.3 refit runs and the Stack-LTT
+holdout-fraction study across h ∈ {0.2, 0.3, 0.5} at α = 0.1. On seeds 60–79 (K = 4 and K = 16), increasing
+h raises Stack-LTT pass rates from 30.4% to 80.1% at K = 4 and from 84.1% to 99.7% at K = 16, driving
+full-data refit regret down from 5.56 (h = 0.2) and 4.39 (h = 0.3) to 1.59 points (h = 0.5) at K = 4, and
+from 2.96 and 0.86 to 0.40 points at K = 16. However, the practical full-data refit at h = 0.5 (ltt_full)
+has no finite-sample α-control guarantee; Proposition 1 and its Stack-LTT corollary apply only to the frozen
+holdout-tested predictor (ltt_tested), which incurs substantially higher regret (7.56/6.65/4.64 at K = 4
+and 4.51/2.67/3.45 at K = 16) because both Stack-Cal and verified-only train on a fraction 1 − h of the clean
+items. Observed false-switch rates are ≤ 0.52% (full) and ≤ 0.21% (tested) at K = 4 and 0.00% at K = 16.
+Under uninformative feedback (uninformative:1.0, seeds 80–99, 240 runs per grid), K = 4 is near-null
+(Stack-Cal minus VO = +0.20 [0.02, 0.38] points) and K = 16 is strictly non-null (+1.07 [0.83, 1.30] points,
+6
+
+plausibly because candidates still use adaptation-pool and verified features; for TF-IDF, fitting the vocabulary
+on seed text only removes the K = 4 uninformative gain, +0.41 [0.08, 0.72] → +0.03 [−0.22, 0.27], but
+not the K = 16 gain, +0.59 → +0.48 [0.09, 0.82]). Pass rates are 0.00%/0.42%/2.08% at K = 4 and
+2.08%/2.50%/6.67% at K = 16 (false switches ≤ 1.25% full and ≤ 0.83% tested). Because true effects are
+positive here, these pass rates measure power and low-signal behavior rather than finite-sample α-control; an
+exact placebo LTT check, in which each holdout item’s Stack-Cal/VO correctness pair is randomly swapped,
+passes in 11/240 = 4.58% (seed-cluster CI [2.08, 7.92]) of context:0.4 runs at K = 4, h = 0.3, consistent with
+(conservative) level-0.1 behavior of the exact sign test; this checks the test implementation rather than the
+risk of deployed refits, and in 0/240 uninformative runs (power-limited: 1.4 discordant pairs on average).
+Crucially, in this same uninformative-feedback condition, GLC drops below VO by −0.55 [−1.07, −0.09]
+(K = 4) and −1.42 [−1.84, −0.96] (K = 16), so Stack-Cal outperforms GLC by +0.75 [0.33, 1.23] (K = 4) and
++2.49 [2.13, 2.84] (K = 16)—larger than its headline margin under informative noise—and beats unif3_cal
+by +1.26 [0.78, 1.82] and +2.73 [2.12, 3.27]. Thus Stack-Cal avoids GLC’s failure when feedback is useless,
+and part of Stack-Cal’s general gain over VO reflects ensemble calibration of clean-data fits rather than signal
+extracted from noisy feedback labels.
+VMS-Stack and temperature calibration. The implemented VMS-Stack-Cal has no theoretical guarantee. It
+uses Super Learner stacking with temperature-transformed feedback rules [27]. Each rule and prespecified
+temperature pair defines a member of an expanded library. Temperature selection is a meta-level fit on the
+clean out-of-fold predictions. The weight fit uses the same predictions after this transformation. The floor at
+ϵ = 10−6 before mixing bounds the weight-fit loss by log(1/ϵ).
+The standard finite-library oracle comparison concerns expected fold-trained log-loss under i.i.d. clean
+sampling, honest splits and the theorem’s loss conditions. For calibrated stacking it applies to joint crossvalidation minimization over a prespecified grid of temperatures and weights under those conditions. Our
+staged fit chooses the temperatures by individual losses and then optimizes the mixture weights. A claim
+relative to the expanded oracle would require control of the loss gap from those stages. The supplement
+states the comparison and the additional requirements for transferring it to full-data accuracy.
+6. Testbeds and evaluation
+Synthetic tool selection. Each replicate has 80 clean seed items, 640 adaptation items and 500 test items. Of
+the 12 simulated API domains, eight are used for training and the seen-domain test set (300 items). Four
+domains appear only in the unseen-domain test set (200 items). The four-action task uses search, create,
+update and delete. The 16-action stress test adds distinct actions and keeps the sample counts fixed. Local
+conventions such as soft delete can change the correct routing decision.
+For each pool item, sample one of six sources, draw a corruption indicator using that source’s rate in
+context, and draw an independent Bernoulli verification mask of probability ρ. The four noise settings are
+uniform 20%, source-dependent 40%, and context-dependent 20% and 40%. For uniform noise, a corrupt
+label is drawn uniformly from the other actions. For source noise, the target rate is multiplied by equally
+spaced source factors from 0.25 to 1.75. In the context setting, draw three weak training domains for each
+source. Use η/3 elsewhere and min{0.95, [η − (1 − f )η/3]/f } in weak domains, with f = 3/8. For source and
+context noise, a corrupt annotation uses a fixed source–domain–action confusion with probability 0.8 and a
+random wrong action otherwise. The probability of corruption depends on the source for source noise and on
+the source and domain for context noise. The systematic wrong action also depends on the true action. A
+single transition matrix shared across sources and domains therefore misspecifies the conditional corruption
+process in both structured settings. The uniform setting does use a shared symmetric matrix. Within a fixed
+source, domain and true action, the corrupted label has no further dependence on the wording of the query.
+To test wording-dependent, non-class-conditional corruption, we also construct a second synthetic generator
+(lexical noise). Each vocabulary word w receives a seeded difficulty
+dw ∼ Beta(0.5, 2). For a query with words
+∑︁
+w1 , . . . , wL , the corruption probability is min{0.95, η (L−1 ℓ dwℓ )/E[d]} for nominal rate η ∈ {0.20, 0.40}.
+When corrupted, the replacement label is chosen deterministically among the remaining actions via a hash of
+the hardest word and the reference action. This generator is also author-designed.
+
+7
+
+Model-generated feedback. The BFCL and MetaTool derivatives [5, 6] contain 1,250 and 995 items. Each
+seed draws 300 test items and 64 clean seed items, leaving 886 and 631 adaptation items, respectively. The
+learner scores candidate names given the query. The candidates’ names and descriptions inform the grouping
+into eight operational contexts, and descriptions are available to the annotators. One of seven open-weight
+LLMs supplies the feedback per adaptation item. They include two SmolLM2 models, two Qwen2.5 models,
+Granite-3.1-2B, Phi-3.5-mini and Qwen3-1.7B. The separate strong-source intervention adds Qwen3-8B and
+varies its sampling share. Splits are by item, so candidate sets can recur across splits.
+Evaluated learners and seed blocks. The synthetic linear learners use regularized softmax regression with
+TF-IDF, frozen BGE-small or frozen BGE-base features [49]. The annotated tasks use regularized logistic
+pairwise scores. The earlier matched linear budget map and matched selection grids appear in the supplement.
+Each VMS cell has 20 seeds and five clean folds. The synthetic grids each cross three feature sets, four noise
+settings and four budgets ρ ∈ {0.02, 0.05, 0.10, 0.25}. The BFCL grid uses BGE-small at those four budgets.
+MetaTool uses all three feature sets at those budgets. The exploratory seed blocks use seeds 20–39 on
+synthetic data and 0–19 on BFCL and MetaTool. The held-out-seed repeat (referred to as the replication seed
+block in the tables) on the same generator and item pools uses seeds 40–59 and 20–39, respectively. BFCL
+seed IDs 20–39 also occur in the matched linear budget map on the same items. We wrote the self-registered
+replication plan (reproduced in the supplement) immediately after inspecting the exploratory results and
+before the held-out-seed runs. It specifies the library, temperature grid, stacking procedure and analysis. The
+SHA-256 manifest recorded in the supplementary provenance table covers the five core experiment, GLC,
+and analysis scripts; the generator, other rule implementations and annotations lie outside the manifest.
+The mechanism ablations reuse seeds 60–79 and the original learner–budget grid. The lexical generator
+uses two noise levels. The fold-count sensitivity analysis uses the first ten seeds of this block and BGE-small.
+Holdout testing uses seeds 20–39 for VMS-LTT and the ablation splits for Stack-LTT. On seeds 80–99 we
+compare temperature sharing, alternative stacking rules, robust losses and regularization. An auxiliary
+condition replaces every unverified label with a uniformly sampled action. A separate randomized placebo
+swaps the paired correctness outcomes on the holdout. The supplement gives the full designs. Descriptive
+synthetic intervals use 4,000 joint seed-cluster bootstrap draws. The primary Holm analysis uses 100,000.
+The synthetic Qwen3 SFT runs use QLoRA [8, 50], four actions and the two 40% noise settings. VMS-SFT
+evaluates both Qwen3-0.6B and Qwen3-1.7B across both noise settings and the same four verification budgets,
+with ten seeds and three clean folds per seed in each cell.
+Statistics and comparisons. Effects pair the same seeds, splits and budgets. The pooled estimate averages
+paired accuracy differences with equal weight per cell. We report pointwise 95% percentile intervals using 4,000
+bootstrap draws that resample seed IDs jointly across cells within each testbed. The registered comparisons
+require a lower endpoint above zero against GLC in each synthetic grid (H1–H2) and above −1 accuracy
+point against verified-only in each testbed (H3). H4 specifies a descriptive ranking by mean regret on the
+synthetic grids. Regret is the accuracy gap to the best fixed candidate on each seed’s test set, including
+verified-only and the shrinkage variants (for Stack-LTT and other ensembles, the oracle reference remains the
+best fixed candidate rather than the stack itself). Worst-cell regret is the largest cell mean of these gaps.
+Other comparisons in the replication seed block, including per-cell Holm tests, are exploratory. (The
+primary synthetic contrast family of Section 7.5 instead uses two-sided seed-cluster bootstrap p-values, because
+its 48-cell contrasts pool over cells.) They use paired two-sided sign flips and adjust across cells per rule and
+reference within a testbed. Table 1 summarizes the exact Holm multiplicity families for every adjusted p-value
+(pH ) and win/loss count reported across the main paper and supplement, including the separate eight-cell
+0.6B family and the combined 16-cell 0.6B+1.7B archive in the secondary SFT analysis. With more than 16
+nonzero paired differences, the new seed blocks use 20,000 sign draws and the correction (b + 1)/(B + 1) for b
+draws at least as extreme as the observation out of B. The supplement describes the earlier archive and the
+test-selected comparison with full-weight rules. Reused BFCL and MetaTool items mean the pooled intervals
+describe variation across splits and source draws conditional on each benchmark.
+Matched pairwise robust-loss comparison.. On BFCL and MetaTool we used the shared BGE-small names-only
+scorer, seeds 40–44 and ρ = 0.1. For each query, a linear model scores the query–candidate feature pairs
+and normalizes over its candidate set. We minimize (1 − pqy )/q summed over items, with penalty ∥w∥2 /(2C).
+Five clean folds select q ∈ {0.3, 0.7, 0.9} and C ∈ {300, 1000} by item-level negative log-likelihood. Held-out
+8
+
+Table 1: Holm multiplicity families for every adjusted p-value (pH ) and win/loss count (W/L) reported in the main paper and
+supplement.
+Analysis
+
+Family size m Where used
+
+Grouping
+
+Matched linear VMS
+Per (rule, ref), testbed
+48 (K4/K16), 4 (BFCL), 12 (MetaTool) Supp.: Matched VMS
+Replication (expl.)
+Per (rule, ref), testbed
+48 (K4/K16), 4 (BFCL), 12 (MetaTool) Supp.: Rep. cells
+VMS-LTT / Stack-LTT Per (rule, ref), seed block
+48 (LTT), 48 (Abl.), 24 (Lex.) Main + Supp.: LTT
+Archived SFT
+Cells × 3 rules vs VO
+48 Supp.: Archived SFT
+VMS-SFT 0.6B (orig.) Per (rule, ref), 0.6B
+8 Supp.: VMS-SFT 0.6B
+VMS-SFT combined
+Per (rule, ref), 0.6B+1.7B
+16 Main + Supp.: SFT
+Hard-neg. DPO (0.6B) 6 arms vs VO per ρ
+6 at .05; 6 at .25 Main + Supp.: DPO
+Active verification
+Strategies × cells vs rand.
+144 Supp.: Active verif.
+Primary synthetic
+16 baselines × K vs Stack-Cal
+32 Main: Table 9
+
+verified items are removed completely from fold training. Each comparator uses the same test items and
+verification mask.
+Synthetic seed blocks.. Development and exploratory analyses precede the self-registered repeat (40–59). Seeds
+60–79 evaluate ablations on the original generator and a lexical-noise variant. Seeds 80–99 evaluate additional
+controls. Seeds 100–119 supply the preregistered GCE-library confirmation; subsequent L2RW tuning on
+these seeds is exploratory. A change of seed block within a generator does not furnish an independent task.
+Human annotation protocol.. CIFAR-10N supplies three submitted human labels per CIFAR-10 training
+image and anonymized worker IDs [51]. A fixed permutation partitions the sampled images into five disjoint
+blocks. Each contains 100 clean seed images, 400 adaptation images and 300 held-out images. For each
+adaptation image we draw one of its three recorded responses uniformly, retain the corresponding worker
+ID and reveal the original label with probability 0.1. Only seed and verified labels enter the five validation
+folds. Test accuracy uses the original CIFAR-10 labels. The fixed 48-dimensional representation consists of
+RGB means on a 4 × 4 spatial grid. The base library contains verified-only, uniform training with verified
+corrections, source shrinkage and GLC. The extended library adds six GCE fits. Clean OOF NLL selects
+standalone GCE from q ∈ {0.3, 0.7, 0.9} and C ∈ {1, 10}, and L2RW from the same three step sizes as in the
+synthetic confirmation. This evaluates human image labels using inexpensive fixed features.
+7. Results
+7.1. From uncalibrated stacking to replication
+An earlier uncalibrated stacking seed block showed a failure of uncalibrated VMS-Stack on BFCL. Its
+accuracy averaged 0.37 points below verified-only, with one Holm-adjusted cell loss. The highest-weight rule
+was always small-loss or co-teaching-style (55 and 25 of 80 blocks). Similarly, on the synthetic replication
+grids, uncalibrated stacking placed the largest weight on co-teaching-style, small-loss, or pretrain–finetune in
+917/960 runs at K = 4 and 927/960 at K = 16, versus only 23 and 32 runs for GLC. The L2-regularized
+logistic candidates are underconfident: in the ablation seed blocks, 99.1%–99.9% of learned per-candidate
+temperatures lie strictly below one (10th/50th/90th percentiles 0.28/0.40/0.63 at K = 4 and 0.25/0.35/0.50
+at K = 16; see the supplementary temperature histogram and summary table).
+Temperature scaling with T < 1 sharpens each candidate’s probabilities. Intuitively (not as a formal
+theorem), as T → 0 each tempered distribution approaches a one-hot vector on its argmax prediction, so
+the mixture negative log-likelihood heavily penalizes items on which high-weight members are wrong and
+behaves closely to a weighted-vote correctness criterion (though the operating regime is not near T → 0, with
+median learned temperatures 0.35–0.40, i.e., 1/T ≈ 2.5–3). Because temperature scaling of a single candidate
+is strictly monotonic in its logits and never changes its argmax, a “calibrated GLC” standalone scorer would
+have identical accuracy to uncalibrated GLC; scaling acts only by rebalancing the candidates’ confidence
+scales during convex mixing. After calibration, GLC becomes the most frequent top-weight member (386/960
+K = 4 and 227/960 K = 16 replication runs; 309/960 and 224/960 in the ablation seed block), followed
+by co-teaching-style and small-loss. On the same exploratory BFCL seeds, calibrated stacking reversed the
+pooled gap to +0.37 points, with a 95% interval spanning zero. We wrote the self-registered replication plan
+
+9
+
+immediately after inspecting the exploratory results; the supplement documents the earlier seed blocks and
+BFCL weight logs.
+7.2. Held-out-seed repeat comparisons
+In the held-out-seed repeat (self-registered replication seed block), combining GLC with calibrated convex
+mixing (VMS-Stack-Cal) improves mean accuracy over GLC alone by +0.41 [0.20, 0.64] points with four
+actions (H1) and +0.67 [0.48, 0.89] with 16 (H2). As shown in Table 8, the gains concentrate in the 40%
+context and source noise settings (+0.88 and +0.77 points at K = 4; +1.01 and +0.95 at K = 16) versus
+0.00 and −0.01 at 20% noise for K = 4 and +0.29 and +0.44 for K = 16. Figure 2 shows how these effects
+vary with verification budget ρ: the gain over verified-only is largest at sparse budgets (+10.49 and +28.53
+points at ρ = .02) and declines monotonically to +3.67 and +8.00 points at ρ = .25, whereas the margin over
+GLC varies much less across ρ (+0.37 to +0.43 points at K = 4; +0.77 to +0.50 points at K = 16).
+All four lower bounds versus verified-only exceed the −1 point margin (H3), and all are above zero in the
+replication (Table 4). However, against +7.50 and +19.38 point synthetic gains and small BFCL/MetaTool
+headroom, a −1 point margin vs. verified-only serves only as a weak sanity check rather than a comparison
+against strong baselines. On the synthetic grids, VMS-Stack-Cal has lower mean regret than every fixed rule,
+including the shrinkage variants (H4; Table 5): mean/worst-cell regret is 0.61/1.04 (K = 4) and 0.33/1.01
+(K = 16) versus 1.02/2.41 and 1.01/2.61 for GLC. On BFCL, calibration improves mean regret relative to
+uncalibrated stacking (0.93 vs. 1.51 points), yet the best simple fixed rule (source_prior@0.5) reaches lower
+mean and worst-cell regret (0.66/0.77 vs. 0.93/0.98 for Stack-Cal) and averages 87.67% accuracy (87.57% for
+ctx_eb@0.5) versus 87.40% for Stack-Cal (paired mean difference −0.27 ± 0.10 points over the 20 seeds). On
+MetaTool, calibration lowers mean regret from 0.91 to 0.88 points while worst-cell regret rises slightly (1.68
+vs. 1.60), and Stack-Cal essentially ties source_prior@0.5 (42.48% vs. 42.44%, +0.04 ± 0.08 points; regret
+0.88/1.68 vs. 0.92/1.58).
+In a matched exploratory comparison on five of the archived splits, pairwise GCE has higher mean
+accuracy than Stack-Cal on both benchmarks (Table 2). All five BFCL differences favor GCE. The MetaTool
+differences change direction across splits.
+Table 2: BGE-small on five matched splits per tool benchmark at ten percent verification. Accuracy is in percent. Difference is
+Stack-Cal minus the listed method in percentage points.
+
+Testbed
+
+Method
+
+BFCL
+BFCL
+BFCL
+MetaTool
+MetaTool
+MetaTool
+
+Stack-Cal
+Source prior
+Pairwise GCE
+Stack-Cal
+Source prior
+Pairwise GCE
+
+Accuracy
+
+Difference
+
+88.00
+88.33
+89.73
+46.80
+47.07
+47.13
+
+0.00
+-0.33
+-1.73
+0.00
+-0.27
+-0.33
+
+To test external validity under genuine human annotation noise rather than small-model synthetic
+feedback, we additionally evaluate five disjoint image blocks from CIFAR-10N (300 held-out test images per
+block, fixed 48-dimensional spatial features, and real crowd-worker labels; Table 3). On this human-noise
+benchmark, Stack-Cal (28.47%) and Stack-Cal + GCE (28.53%) outperform every comparator: +0.40
+points over Uniform, +0.47 over source_prior@0.5, +0.93 over OOF-tuned GCE, +1.73 over GLC, +2.20
+over OOF-tuned L2RW, and +3.73 over verified_only.
+7.3. Mechanism ablations, lexical noise, and holdout testing
+Tables 6, 7, and 8 report the ablation and lexical-noise seed blocks on fresh seeds 60–79 across all three
+learners (with slice-level 95% CIs in the supplement). The three rules whose pooled bootstrap intervals
+are evaluated in the supplementary pooled table (VMS-Stack-Cal, VMS-Stack, and VMS-max) all satisfy
+the one-point noninferiority check versus verified-only across all four ablation and lexical grids; pooled
+VMS-Stack-Cal gains over GLC are +0.28 [0.09, 0.46] (K = 4), +0.51 [0.32, 0.71] (K = 16), +0.30 [0.11, 0.50]
+(lexical K = 4), and +0.39 [0.14, 0.66] (lexical K = 16). Removing temperature scaling raises mean regret on
+every grid. A shared temperature improves accuracy at sixteen actions and provides little benefit at four
+10
+
+Table 3: Human annotations on five disjoint CIFAR-10N image blocks. Each test block contains 300 images. Accuracy is in
+percent. Difference is Stack-Cal minus the listed method in percentage points.
+
+Testbed
+
+Method
+
+CIFAR-10N
+CIFAR-10N
+CIFAR-10N
+CIFAR-10N
+CIFAR-10N
+CIFAR-10N
+CIFAR-10N
+CIFAR-10N
+
+GCE
+GLC
+L2RW
+Stack-Cal
+Stack-Cal + GCE
+Uniform
+source_prior@0.5
+verified_only
+
+Difference
+
+27.53
+26.73
+26.27
+28.47
+28.53
+28.07
+28.00
+24.73
+
+0.93
+1.73
+2.20
+0.00
+-0.07
+0.40
+0.47
+3.73
+
+Gain over verified-only across budgets
+
+Gain over GLC across budgets
+1.0
+
+30
+
+0.8
+
+25
+
+Δ vs. verified-only (pp)
+
+Δ vs. GLC (pp)
+
+Accuracy
+
+0.6
+0.4
+0.2
+
+K=4 actions
+K=16 actions
+
+20
+15
+10
+5
+
+0.0
+0.02
+
+0.05
+
+0.1
+
+0.25
+
+0.02
+
+Verification rate ρ
+
+0.05
+
+0.1
+
+0.25
+
+Verification rate ρ
+
+Figure 2: Mean paired accuracy difference (±1 SE over the 20 replication seeds, averaged across the 12 learner–noise cells at
+each ρ) for VMS-Stack-Cal minus GLC (left) and minus verified-only (right) in the replication seed block.
+
+Table 4: Pooled VMS-Stack-Cal accuracy contrasts (points) with 95% percentile intervals, written as Stack-Cal − Reference
+(positive values favor VMS-Stack-Cal). The paired differences give equal weight to cells. Each of 4,000 bootstrap draws resamples
+the 20 seeds jointly across cells within a testbed. All lower bounds versus verified-only (VO) exceed the −1 point noninferiority
+margin. GLC is available only on the synthetic grids.
+Seed block
+
+Testbed
+
+Cells Stack-Cal − VO [95% CI] Stack-Cal − GLC [95% CI]
+
+Exploratory Synthetic 4 48
+Exploratory Synthetic 16 48
+Exploratory BFCL
+4
+Exploratory MetaTool
+12
+Replication Synthetic 4 48
+Replication Synthetic 16 48
+Replication BFCL
+4
+Replication MetaTool
+12
+
++7.62 [7.22, 8.04]
++19.63 [18.55, 20.73]
++0.37 [−0.07, 0.82]
++0.40 [0.20, 0.62]
++7.50 [6.73, 8.30]
++19.38 [18.74, 20.01]
++0.81 [0.35, 1.28]
++0.47 [0.29, 0.63]
+
+11
+
++0.32 [0.09, 0.54]
++0.61 [0.43, 0.81]
+—
+—
++0.41 [0.20, 0.64]
++0.67 [0.48, 0.89]
+—
+—
+
+Table 5: Replication seed block. Mean / worst-cell regret in accuracy points versus the best fixed candidate on each seed’s test
+set, including shrinkage variants. Parentheses give the unverified weight multiplier. Dashes indicate an unavailable method.
+Method
+
+Synthetic 4 Synthetic 16
+
+BFCL
+
+MetaTool
+
+Verified-only
+8.11 / 20.16 19.71 / 34.77 1.75 / 2.13 1.35 / 2.08
+Naive
+7.64 / 14.82 4.52 / 10.70 1.39 / 1.65 1.23 / 2.15
+Verifier-corrected 5.93 / 11.60
+3.23 / 5.68 1.20 / 1.50 1.24 / 2.37
+Source prior
+2.68 / 5.50
+2.49 / 7.59 1.09 / 1.13 0.99 / 1.92
+Ctx-EB
+2.43 / 6.07
+2.16 / 7.32 1.03 / 1.12 1.01 / 1.68
+CA-EB
+3.63 / 9.09 5.93 / 14.24 1.85 / 2.22 1.18 / 2.17
+Small-loss
+1.90 / 3.50
+1.39 / 2.55 1.59 / 1.70 1.18 / 2.20
+Co-teaching-style
+2.37 / 5.78
+1.99 / 4.74 1.94 / 2.17 1.16 / 1.95
+Ctx-EB (0.25)
+2.51 / 4.16 5.57 / 11.53 0.90 / 1.00 1.19 / 1.95
+Ctx-EB (0.5)
+1.83 / 3.65
+2.86 / 7.74 0.77 / 0.98 1.11 / 1.92
+Naive (0.25)
+4.90 / 12.19 4.61 / 10.80 1.20 / 1.58 1.12 / 2.30
+Naive (0.5)
+5.45 / 12.28
+3.15 / 8.46 1.28 / 1.75 1.15 / 2.15
+Source prior (0.25) 2.69 / 4.50 6.07 / 13.61 0.87 / 1.03 1.06 / 1.70
+Source prior (0.5)
+2.00 / 3.69
+3.30 / 8.99 0.66 / 0.77 0.92 / 1.58
+GLC
+1.02 / 2.41
+1.01 / 2.61
+—
+—
+Pretrain–finetune
+2.45 / 4.48
+2.19 / 4.58
+—
+—
+VMS-1SE
+1.33 / 2.60
+1.19 / 2.71 1.30 / 1.45 1.22 / 1.85
+VMS-max
+1.32 / 2.40
+1.19 / 2.71 1.16 / 1.25 1.19 / 2.05
+VMS-lite
+1.61 / 3.43
+1.36 / 3.78 1.42 / 1.47 1.21 / 2.05
+VMS-Stack
+1.26 / 2.93
+0.73 / 1.37 1.51 / 1.58 0.91 / 1.60
+VMS-Stack-Cal
+0.61 / 1.04
+0.33 / 1.01 0.93 / 0.98 0.88 / 1.68
+
+actions. The pattern persists when each candidate’s NLL contributes separately to choosing the temperature.
+Grid resolution and optimization budget alone do not explain it.
+Calibrated uniform averaging trails learned mixing on these grids. Removing GLC eliminates the clear
+original-stack advantage over GLC at four actions. Restricting the fitted stack to its three highest-weight
+members changes accuracy little. At four actions, Stack-Cal minus GLC averages +0.02 points for BGE-small
+on seeds 60–79, with a pointwise interval spanning zero. The two halves of the seed block have opposite signs.
+Holdout-tested fallback results (VMS-LTT and Stack-LTT across holdout fractions h ∈ {0.2, 0.3, 0.5},
+unguaranteed full-data refits versus certified frozen holdout predictors, and uninformative-feedback power/lowsignal diagnostics alongside an exact placebo implementation check that passes in 4.58% of context:0.4 runs
+at K = 4, α = 0.1) are analyzed in Section 5 and the supplementary holdout-testing table: full-data refits at
+h = 0.5 minimize regret (1.59 and 0.40 vs. 4.64 and 3.45 for tested holdout predictors) without a finite-sample
+guarantee, and under uninformative feedback Stack-Cal remains safe against VO (+0.20/+1.07) while GLC
+drops by −0.55/−1.42.
+Table 6: Ablation and lexical-noise seed block (seeds 60–79, three learners, 20 seeds per cell). Entries are mean / worst-cell
+regret in accuracy points versus the per-seed retrospective selector.
+Rule
+
+K4
+
+K16
+
+Lexical K4
+
+Lexical K16
+
+Verified-only
+8.75 / 21.27 20.43 / 35.57 7.92 / 19.68 19.97 / 34.64
+GLC
+0.98 / 2.10
+0.85 / 2.52 0.90 / 2.23
+0.75 / 3.33
+VMS-max (CV-tuned single rule) 1.39 / 2.43
+1.23 / 2.53 1.50 / 2.50
+1.31 / 2.99
+VMS-Stack (no calibration)
+1.28 / 2.70
+0.89 / 1.68 1.02 / 2.14
+0.80 / 1.41
+VMS-Stack-Cal
+0.70 / 1.34
+0.34 / 0.79 0.60 / 0.86
+0.36 / 0.87
+Uniform ensemble (calibrated)
+1.39 / 1.98
+1.12 / 2.11 1.40 / 2.24
+1.59 / 3.64
+One global temperature
+0.73 / 1.23
+0.25 / 0.75 0.60 / 1.01
+0.20 / 0.70
+Without GLC in library
+1.00 / 1.70
+0.48 / 1.08 0.99 / 1.58
+0.97 / 2.45
+Base rules only
+0.99 / 1.92
+0.50 / 1.09 1.15 / 2.83
+1.36 / 3.21
+Top-3 members
+0.70 / 1.33
+0.35 / 0.74 0.61 / 0.91
+0.40 / 1.04
+Coarse T grid (9 points)
+0.71 / 1.22
+0.41 / 1.21 0.65 / 1.01
+0.38 / 0.74
+200 EG steps
+0.70 / 1.33
+0.30 / 0.82 0.61 / 0.83
+0.33 / 0.78
+Stack-LTT (30% holdout, α = .1) 4.39 / 10.11
+0.86 / 4.26 3.88 / 7.35
+1.46 / 6.13
+
+12
+
+Table 7: Pooled accuracy contrasts (percentage points) with 95% seed-cluster bootstrap intervals (B = 4,000 draws over seeds
+60–79) in the ablation and lexical seed blocks. Contrasts report Stack-Cal − Method (positive values favor VMS-Stack-Cal)
+except the final auxiliary row (No-GLC − GLC). The Top-3 row uses three decimal places because differences are hundredths of a
+point.
+Contrast
+
+K4 (48 cells)
+
+K16 (48 cells)
+
+Lexical K4 (24 cells) Lexical K16 (24 cells)
+
+Stack-Cal − VO
++8.05 [7.19, 8.99] +20.09 [19.15, 21.13]
++7.31 [6.31, 8.43]
+Stack-Cal − GLC
++0.28 [0.09, 0.46]
++0.51 [0.32, 0.71]
++0.30 [0.11, 0.50]
+Stack-Cal − Global T
++0.03 [−0.01, 0.08] −0.09 [−0.13, −0.06]
+0.00 [−0.06, 0.05]
+Stack-Cal − Uniform-cal
++0.69 [0.58, 0.82]
++0.78 [0.67, 0.91]
++0.79 [0.60, 1.01]
+Stack-Cal − Top-3
++0.002 [−0.008, 0.013] +0.013 [0.001, 0.025] +0.004 [−0.007, 0.015]
+Auxiliary contrast (not relative to Stack-Cal)
+No-GLC − GLC
+−0.01 [−0.26, 0.23]
+
++0.37 [0.14, 0.61]
+
+−0.08 [−0.39, 0.20]
+
++19.61 [18.64, 20.75]
++0.39 [0.14, 0.66]
+−0.16 [−0.23, −0.09]
++1.23 [0.92, 1.59]
++0.040 [0.026, 0.055]
+−0.23 [−0.71, 0.21]
+
+Table 8: Descriptive mean paired difference VMS-Stack-Cal − GLC (accuracy points; positive values favor VMS-Stack-Cal) by
+learner and noise regime across replication (seeds 40–59), ablation (seeds 60–79) and lexical (seeds 60–79) seed blocks. Unadjusted
+pointwise 95% bootstrap intervals for the ablation and lexical slices appear in the supplement.
+Slice
+Learner: BGE-base
+Learner: BGE-small
+Learner: TF-IDF
+Noise: context 20%
+Noise: context 40%
+Noise: source 40%
+Noise: uniform 20%
+Noise: lexical 20%
+Noise: lexical 40%
+
+Rep. K4 Rep. K16 Abl. K4 Abl. K16 Lex. K4 Lex. K16
++0.51
++0.24
++0.47
+0.00
++0.88
++0.77
+-0.01
+—
+—
+
++0.33
++0.47
++1.22
++0.29
++1.01
++0.95
++0.44
+—
+—
+
++0.28
++0.02
++0.56
+-0.17
++0.76
++0.76
+-0.21
+—
+—
+
++0.27
++0.36
++0.91
++0.20
++1.01
++0.70
++0.14
+—
+—
+
++0.51
++0.08
++0.30
+—
+—
+—
+—
++0.01
++0.59
+
++0.01
++0.24
++0.93
+—
+—
+—
+—
++0.21
++0.57
+
+7.4. Ablation comparators and baseline controls
+Tables 12 and 13 give paired accuracy differences as Stack-Cal minus the comparator. Positive values
+favor Stack-Cal. Regret measures a different quantity, the gap to the best fixed member of the original library
+on the test split. Lower regret is better.
+Holding mixture weights fixed, soft probability mixing improves on hard voting on both grids. Calibrating
+and averaging three strong members already accounts for much of the improvement over GLC at K = 16. The
+three were identified from earlier fitted stacks, so this average benefits from knowledge of which candidates
+tended to work. A blind average of the complete library performs worse. A log-linear pool on calibrated
+probabilities is competitive, particularly at K = 16 (Section 7.5).
+Default GCE, bagged GLC, and the fixed-step L2RW baseline trail the stack on both grids. Tuning GCE
+on the clean folds reverses the comparison at K = 16. Extending the library with the same GCE fits improves
+accuracy on both grids. The following confirmation tests how much of that improvement remains on fresh
+seeds. Test-selected regularization and loss settings serve as descriptive references.
+7.5. Multiplicity over the primary contrast family
+Table 9 reports Stack-Cal minus each of sixteen comparators at both grid sizes on seeds 80–99. Each
+bootstrap draw resamples twenty seeds, carrying all 48 matched cells together. Across the 32 Holm-adjusted
+contrasts, 28 favor Stack-Cal. At K = 16, both clean-fold GCE selectors and the log-linear pool favor the
+comparator. For the log-linear pool the difference is −0.05 points (pH = .027), versus −0.01 at K = 4
+(pH = .390). The reference block gives descriptive comparisons for four test-selected settings. Stack-Cal
+variants and GCE library extensions are outside this family. Section 7.6 evaluates the extensions on fresh
+seeds.
+7.6. Preregistered confirmation on fresh seeds
+Because the GCE-extended library was designed after seeing the K = 16 GCE result on seeds 80–99,
+which had also served all earlier controls, we preregistered four confirmatory contrasts (document hashed
+before any run) and ran them on fresh seeds 100–119 with the same generator, cells, folds, and code path
+
+13
+
+Table 9: Primary synthetic contrast family on fresh seeds 80–99: Stack-Cal minus each baseline (points; positive favors Stack-Cal),
+with two-sided seed-cluster bootstrap p-values (B = 100,000, floored at 1/B) and Holm adjustment over all m = 32 contrasts (16
+baselines × two grids). Rows marked † select hyperparameters on test accuracy. Source: results/v13_holm/holm_family.csv.
+K=4
+∆
+
+p
+
++8.17
++0.30
++0.74
++1.45
++0.35
++0.58
++0.81
++0.98
++1.21
++0.51
+−0.01
++0.71
++4.19
++0.83
++1.07
++1.16
+
+< .001
+< .001
+< .001
+< .001
+< .001
+< .001
+< .001
+< .001
+< .001
+< .001
+.390
+< .001
+< .001
+< .001
+< .001
+< .001
+
+Baseline
+Verified-only
+GLC (default C)
+GLC (CV-tuned C)
+GLC (bagged, V +U )
+Uniform-3 (cal.)
+Uniform-3 (raw)
+VMS-max
+GLC (bagged, U -only)
+GCE (q = 0.7)
+Logistic stacker
+M -param. log-linear pool
+Logistic stacker (wide C)
+L2RW
+Uniform-all (cal.)
+GCE (OOF-acc. tuned)
+GCE (OOF-NLL tuned)
+
+K = 16
+pH
+
+∆
+
+p
+
+pH
+
+< .001 +19.09 < .001 < .001
+< .001 +0.80 < .001 < .001
+< .001 +1.07 < .001 < .001
+< .001 +2.70 < .001 < .001
+< .001 +0.32 < .001 < .001
+< .001 +0.41 < .001 < .001
+< .001 +0.87 < .001 < .001
+< .001 +2.06 < .001 < .001
+< .001 +1.03 < .001 < .001
+< .001 +5.76 < .001 < .001
+.390 −0.05
+.013
+.027
+< .001 +6.01 < .001 < .001
+< .001 +11.32 < .001 < .001
+< .001 +0.72 < .001 < .001
+< .001 −0.78 < .001 < .001
+< .001 −0.93 < .001 < .001
+
+Test-selected references (outside the family)
+GLC (oracle C)†
++0.15
+.041
+GCE (oracle (q, C))†
++0.31
+.006
+GCE (q=0.9, 3 × C)†
++1.91 < .001
+GCE (q=0.9, 1 × C)†
++0.88 < .001
+
+—
+—
+—
+—
+
++0.73
+−1.26
+−0.94
++4.41
+
+< .001
+< .001
+< .001
+< .001
+
+—
+—
+—
+—
+
+(Table 10). All four are confirmed after Holm adjustment: the 12-point extended stack beats GCE tuned
+on the clean folds by +1.39 [1.17, 1.62] at K = 4 and +0.42 [0.36, 0.48] at K = 16 (H1), and the base stack
+minus the extended stack is −0.11 [−0.17, −0.05] and −1.14 [−1.24, −1.04] (H2; all pH = .001, the bootstrap
+floor). The secondary results reproduce the signs seen on seeds 80–99: base Stack-Cal again beats tuned
+GCE at K = 4 (+1.28) and loses at K = 16 (−0.72), and the extended stack still trails the per-run test
+oracle over the GCE grid at K = 16 (−0.18). Library-composition ablations show what the extension relies
+on. At K = 16, where the total GCE weight averages 0.77, stacking the 12 GCE fits alone comes within 0.09
+points of the full extended stack, so the gain there comes mainly from calibrated stacking over the GCE grid.
+At K = 4 (GCE weight 0.38), dropping the original library costs 0.98 points and keeping only GLC from
+it costs 0.43. In both grids, stacking beats selecting the single CV-best candidate from the same extended
+library (+0.86 and +0.91). Worst-cell regret of the extended stack is 0.98 and 0.28 points, versus 6.10 and
+1.88 for tuned GCE.
+As a post hoc baseline control on the same 960 matched confirmation cells per grid (seeds 100–119), we
+also tune the L2RW step size η ∈ {0.3, 1.0, 3.0} on the clean five-fold out-of-fold NLL (Table 11). Even after
+clean-fold tuning, L2RW trails Stack-Cal by 6.21 points at K = 4 (78.76%) and 9.66 points at K = 16
+(79.88%).
+7.7. Summary of secondary fine-tuning studies
+Table 14 summarizes the secondary Qwen3 QLoRA fine-tuning evaluations; full cellwise tables, the earlier
+archived SFT grid, the ρ = 0 anchor, and the original DPO pair-count artefact are deferred to the supplement.
+Under lookup selection over archived supervised fits (three clean folds, ten matched seeds per cell), VMS-1SE
+falls back to verified-only in 62/80 blocks (77.5%) at 0.6B and 60/80 blocks (75.0%) at 1.7B, with pooled
+differences versus verified-only of −0.007 [−0.225, 0.215] points at 0.6B and +0.125 [0.023, 0.225] at 1.7B
+(in the combined 16-cell Holm family, zero wins or losses against verified-only at either size; vs. best fixed
+feedback rule, two adjusted wins at pH = .031 at 0.6B and zero at 1.7B with smallest pH = .055; the separate
+8-cell 0.6B family is reported in the supplement). Under revised hard-negative DPO on Qwen3-0.6B (context
+noise, ρ ∈ {.05, .25}), no feedback arm significantly improves on verified-only, whereas naive and source prior
+incur Holm-adjusted losses at ρ = .25 (pH = .023 and .012).
+
+14
+
+Table 10: Preregistered confirmation on fresh synthetic seeds 100–119 (48 cells per grid; same generator, cells, folds and code
+path as seeds 80–99). Contrasts in points with 95% seed-cluster bootstrap intervals (B = 4,000). H2 is displayed in the reverse
+of its registered subtraction order, so negative favors the extended stack. Primary hypotheses H1 and H2 are Holm-adjusted over
+the four primary contrasts (pH ; bootstrap p floored at 1/B, so pH ≥ 4/B = .001). Regret is mean / worst-cell gap to the original
+library’s retrospective selector. Sources: results/ctrl4_{primary,secondary}.csv; preregistration docs/prereg_v12_confirm.md.
+K=4
+
+Contrast
+Primary (preregistered)
+H1: Stack-Cal + 12 GCE − GCE (OOF-acc. tuned)
+H2: Stack-Cal − extended stack
+
+pH
+
+K = 16
+
+pH
+
++1.39 [1.17, 1.62] .001
++0.42 [0.36, 0.48] .001
+−0.11 [−0.17, −0.05] .001 −1.14 [−1.24, −1.04] .001
+
+Secondary (unadjusted)
+Stack-Cal − GCE (OOF-acc. tuned)
+Stack-Cal − GCE (OOF-NLL tuned)
+Stack-Cal − GLC
+Stack-Cal − stack with default GCE
+Stack-Cal + 12 GCE − stack over 12 GCE only
+Stack-Cal + 12 GCE − stack over GLC + 12 GCE
+Stack-Cal + 12 GCE − CV-selected single candidate (extended)
+Stack-Cal + 12 GCE − GCE (oracle (q, C) per run)
+
++1.28 [1.04, 1.53]
++1.40 [1.12, 1.69]
++0.45 [0.29, 0.61]
+−0.04 [−0.08, 0.01]
++0.98 [0.82, 1.14]
++0.43 [0.32, 0.53]
++0.86 [0.74, 0.99]
++0.50 [0.32, 0.69]
+
+−0.72 [−0.85, −0.60]
+−0.99 [−1.13, −0.84]
++0.65 [0.44, 0.92]
+−0.13 [−0.19, −0.07]
++0.09 [0.04, 0.14]
++0.10 [0.05, 0.15]
++0.91 [0.84, 0.98]
+−0.18 [−0.24, −0.11]
+
+0.54 / 1.04
+0.43 / 0.98
+1.82 / 6.10
+
+0.42 / 1.04
+−0.72 / 0.28
+−0.30 / 1.88
+
+Regret (mean / worst cell)
+Stack-Cal
+Stack-Cal + 12 GCE
+GCE (OOF-acc. tuned)
+
+Table 11: Clean-fold-tuned L2RW on all matched confirmation cells, seeds 100–119. Accuracy is in percent. Difference is
+Stack-Cal minus the listed method in percentage points.
+
+Testbed
+
+Method
+
+K=4
+K = 16
+
+Tuned L2RW
+Tuned L2RW
+
+Accuracy
+
+Difference
+
+78.76
+79.88
+
+6.21
+9.66
+
+Table 12: Mechanism tests on the ablation seed block (seeds 60–79, 48 cells per grid). Regret is mean / worst-cell gap to
+the per-seed retrospective selector. Contrasts report Stack-Cal − Method (positive values favor VMS-Stack-Cal) with 95%
+seed-cluster bootstrap intervals (B = 4,000), except the final auxiliary row which reports Uniform cal. top-3-CV − GLC. The
+logistic meta-learner stacker was run on fresh seeds 80–99 and is reported in Table 13.
+Method / Contrast
+
+K4 Regret
+
+VMS-Stack-Cal (reference)
+GLC
+Weighted hard vote (Stack-Cal w)
+Uniform calibrated top-3 by CV
+Majority vote of top-3 by CV
+OOF-accuracy stacker (Dirichlet)
+Shrunk weights (0.8w + 0.2u)
+
+0.70 / 1.34
+—
+0.98 / 2.10
++0.28 [0.08, 0.46]
+0.94 / 1.90
++0.24 [0.21, 0.28]
+1.03 / 1.62
++0.33 [0.25, 0.41]
+1.19 / 1.81
++0.49 [0.40, 0.58]
+0.77 / 1.27
++0.07 [0.04, 0.11]
+0.71 / 1.34 +0.01 [−0.01, 0.03]
+
+K4 Contrast (pts) K16 Regret K16 Contrast (pts)
+
+Auxiliary contrast (not relative to Stack-Cal)
+Uniform cal. top-3-CV − GLC
+— −0.05 [−0.24, 0.13]
+
+15
+
+0.34 / 0.79
+—
+0.85 / 2.52
++0.51 [0.33, 0.70]
+0.71 / 1.53
++0.37 [0.31, 0.44]
+0.58 / 1.08
++0.24 [0.17, 0.30]
+0.85 / 1.48
++0.51 [0.44, 0.59]
+0.39 / 0.82
++0.05 [0.02, 0.08]
+0.33 / 0.82 −0.01 [−0.04, 0.02]
+—
+
++0.28 [0.08, 0.46]
+
+Table 13: Synthetic seeds 80–99, with 48 cells per grid. Primary contrasts are Stack-Cal minus each method in accuracy points,
+with paired seed-cluster bootstrap intervals. Positive values favor Stack-Cal. Regret is the mean / worst-cell gap to the original
+library’s retrospective best member. Lower values are better. Daggered settings were selected with test accuracy. Auxiliary rows
+name both methods in subtraction order.
+Method / Contrast
+K4 Regret
+K4 Contrast (pts)
+K16 Regret
+K16 Contrast (pts)
+VMS-Stack-Cal (reference)
+GLC (default C)
+GLC (CV-tuned C)
+GLC (oracle C)
+GLC (bagged, B = 5, U -only)
+GLC (bagged, B = 5, resampled V +U )
+Uniform-3 (calibrated)
+Uniform-3 (raw)
+Stack-Cal (with bagged GLC, V +U )
+Stack-Cal + extra GLCs
+GCE (q = 0.7)
+Logistic meta-learner stacker
+
+0.57 / 1.14
+0.87 / 2.10
+1.31 / 2.63
+0.73 / 2.09
+1.55 / 2.67
+2.02 / 3.81
+0.93 / 2.26
+1.15 / 3.05
+0.87 / 1.74
+0.64 / 1.33
+1.78 / 5.08
+1.08 / 2.47
+
+—
++0.30 [0.14, 0.47]
++0.74 [0.54, 0.96]
++0.15 [0.005, 0.32]
++0.98 [0.76, 1.21]
++1.45 [1.25, 1.66]
++0.35 [0.24, 0.47]
++0.58 [0.42, 0.73]
++0.29 [0.21, 0.38]
++0.07 [0.03, 0.10]
++1.21 [0.97, 1.45]
++0.51 [0.30, 0.73]
+
+0.33 / 0.86
+1.12 / 2.65
+1.40 / 2.65
+1.05 / 2.65
+2.38 / 4.88
+3.03 / 4.79
+0.64 / 1.74
+0.73 / 2.05
+0.41 / 0.93
+0.33 / 0.87
+1.36 / 3.28
+6.09 / 11.90
+
+—
++0.80 [0.61, 0.98]
++1.07 [0.91, 1.24]
++0.73 [0.55, 0.90]
++2.06 [1.81, 2.32]
++2.70 [2.39, 3.01]
++0.32 [0.17, 0.48]
++0.41 [0.23, 0.59]
++0.09 [0.04, 0.14]
++0.00 [−0.02, 0.02]
++1.03 [0.80, 1.27]
++5.76 [5.27, 6.27]
+
+Stronger stacking, robust-loss, reweighting and ensemble baselines (same seeds, cells and folds)
+M -parameter log-linear pool
+0.56 / 0.94
+−0.01 [−0.04, 0.02]
+0.28 / 0.85
+Logistic stacker (wide C grid)
+1.28 / 2.61
++0.71 [0.47, 0.93] 6.34 / 12.08
+GCE (q = 0.9, 1 × C; best fixed at K = 4)†
+1.46 / 4.67
++0.88 [0.69, 1.08]
+4.74 / 7.50
+GCE (q = 0.9, 3 × C; best fixed at K = 16)†
+2.48 / 7.96
++1.91 [1.57, 2.27] −0.62 / 2.42
+GCE (oracle (q, C) per run)†
+0.89 / 4.30
++0.32 [0.10, 0.53] −0.94 / 1.64
+Uniform over all candidates (calibrated)
+1.41 / 2.41
++0.83 [0.64, 1.06]
+1.05 / 2.39
+Uniform over all candidates (raw)
+1.43 / 2.31
++0.86 [0.67, 1.08]
+0.93 / 2.25
+L2RW (clean seed and verified rows)
+4.76 / 7.69
++4.19 [3.41, 5.09] 11.65 / 20.11
+
+−0.05 [−0.09, −0.01]
++6.01 [5.54, 6.52]
++4.41 [3.87, 4.99]
+−0.94 [−1.18, −0.70]
+−1.26 [−1.50, −1.03]
++0.72 [0.61, 0.84]
++0.61 [0.48, 0.73]
++11.32 [10.50, 12.12]
+
+Validation-tuned GCE and GCE inside the library (designed post hoc; see Table 10 for the preregistered confirmation)
+GCE ((q, C) by clean-pool OOF accuracy)
+1.64 / 5.22
++1.07 [0.87, 1.26] −0.45 / 2.44 −0.78 [−1.01, −0.55]
+GCE ((q, C) by clean-pool OOF NLL)
+1.74 / 5.74
++1.16 [0.83, 1.48] −0.60 / 2.42 −0.93 [−1.18, −0.68]
+Stack-Cal + default GCE in library
+0.54 / 1.16
+−0.04 [−0.07, 0.00]
+0.24 / 0.67 −0.09 [−0.14, −0.03]
+Stack-Cal + 12 GCE grid points in library
+0.44 / 1.14 −0.13 [−0.22, −0.06] −0.85 / 0.07 −1.17 [−1.36, −0.98]
+Auxiliary contrast (not relative to Stack-Cal)
+GLC (CV-tuned C) − GLC (default)
+GLC (oracle C) − GLC (default)
+GLC (bagged, U -only) − GLC (default)
+L2RW − verified-only
+L2RW − L2RW (uniform weights)
+Stack-Cal + 12 GCE − GCE (OOF accuracy)
+Stack-Cal + 12 GCE − GCE (oracle (q, C))
+
+— −0.44 [−0.58, −0.32]
+—
++0.14 [0.10, 0.19]
+— −0.68 [−0.82, −0.56]
+—
++3.98 [2.96, 4.93]
+— −2.28 [−3.21, −1.43]
+—
++1.20 [1.04, 1.37]
+—
++0.44 [0.28, 0.63]
+
+—
+—
+—
+—
+—
+—
+—
+
+−0.28 [−0.36, −0.19]
++0.07 [0.04, 0.11]
+−1.26 [−1.42, −1.10]
++7.77 [7.18, 8.37]
+−4.97 [−5.56, −4.40]
++0.39 [0.31, 0.49]
+−0.09 [−0.17, −0.01]
+
+Table 14: Summary of secondary Qwen3 fine-tuning studies (details in supplement). SFT rows give verified-only (VO) fallback
+share, pooled ∆ vs VO [95% CI] in points, and cellwise Holm W/L vs VO. Hard-negative DPO rows show VO accuracy, naive
+and best feedback-arm ∆ vs VO, and Holm W/L among the five feedback arms (6-arm family incl. seed-only at each budget).
+Study
+
+Scope
+
+VO / Fallback
+
+Key ∆ vs VO (pts) Holm W/L vs VO
+
+VMS-1SE SFT (0.6B)
+8 cells × 10 62/80 (77.5%) VO
+−0.007 [−0.225, 0.215] 0/0 (16-cell)
+VMS-1SE SFT (1.7B)
+8 cells × 10 60/80 (75.0%) VO
++0.125 [0.023, 0.225] 0/0 (16-cell)
+Hard-neg. DPO (0.6B, ρ = .05) 1 cell × 10 81.92% VO
+Naive -9.22, Ctx-EB+SL +1.94 0/0 feedback (6 arms)
+Hard-neg. DPO (0.6B, ρ = .25) 1 cell × 10 85.58% VO
+Naive -12.90, Small-loss -0.84 0/2 feedback (6 arms)
+
+16
+
+8. Discussion and limitations
+The replication plan was self-registered immediately after the exploratory results. It assesses repeatability
+across draws from the same generator and splits of the same BFCL and MetaTool pools. BFCL seed IDs
+also recur from the earlier matched linear budget map. The menu and calibration procedure were developed
+on these tasks. The seed intervals condition on the item pools, and the fixed shrinkage rules already attain
+similar or lower regret on the two annotated benchmarks (source_prior@0.5 achieves 0.68 vs. 0.87 on fresh
+BFCL, and 0.66 vs. 0.93 in replication). The one-point noninferiority margin is substantial relative to their
+headroom.
+Stack-Cal itself has no theoretical guarantee. Its temperature and weight fits use the clean folds, while
+prediction uses full-data fits. The synthetic clean folds cover training domains, and the test target mixes seen
+and unseen domains. Shared TF-IDF features also use validation inputs in vocabulary construction; restricting
+the vocabulary to seed text lowers the TF-IDF Stack-Cal gain over VO under context noise (−2.50 and
+−4.58 points at K = 4 and K = 16) but leaves most of it, while under uninformative feedback it removes the
+small TF-IDF gain at K = 4 (+0.41 → +0.03 [−0.22, 0.27]) but not at K = 16 (+0.59 → +0.48 [0.09, 0.82]);
+this control covers TF-IDF only, not the BGE encoders. The holdout guarantees apply to VMS-LTT and
+Stack-LTT only under independent, representative sampling and only to the frozen holdout-tested predictors
+(ltt_tested); the practical h = 0.5 full-data refits deployed by ltt_full have only empirical support
+and no finite-sample α-control guarantee. The uninformative-feedback and randomized-placebo controls
+answer different questions. The first still permits gains from clean-data ensembling. The second tests frozen
+predictions under exchangeability. Neither establishes a deployment guarantee for the refitted mixture.
+The synthetic gains concentrate in the higher-noise settings. On the four-action ablation grid the low-noise
+cells favor GLC, and the BGE-small slice has a paired interval spanning zero. Repeated splits of a fixed
+benchmark help characterize this variation but provide limited evidence about transfer. The base library also
+omits the robust-loss fit that surpasses it at sixteen actions. All slice-level intervals are descriptive.
+The primary synthetic generator confines systematic errors to source–domain–action cells, which a global
+GLC matrix can misspecify. The second author-designed generator introduces wording-dependent (lexical)
+noise that is not class-conditional, yet it remains a constructed rule rather than natural human feedback.
+The evaluated GLC implementation requires a common action vocabulary, while BFCL and MetaTool rank
+item-specific candidate sets. The evaluated outcome is tool-name accuracy; generalization to argument
+prediction, execution, human corrections, and multi-turn use remains open.
+Training cost grows with the number of folds and candidate fits, and the stack needs the weighted
+candidates at prediction time. For QLoRA, this would require serving multiple adapters. The supervised
+fine-tuning evaluations at 0.6B and 1.7B both use lookup selection over archived full fits from mixed hardware
+and optimization settings, predominantly returning verified-only. Hard-negative DPO covers two budgets
+under synthetic context noise using a separate recipe. Their accuracy comparison is descriptive, and calibrated
+stacking remains untested in language-model fine-tuning.
+9. Conclusion
+A small set of verified labels can support both temperature estimation and mixture fitting. In controlled
+synthetic experiments, Stack-Cal improves on GLC most consistently at higher noise levels. The choice of
+candidates matters: tuned GCE surpasses the original stack at sixteen actions, while the GCE-extended
+stack improves on tuned GCE on both preregistered confirmation grids. A log-linear pool also performs well,
+leaving little evidence for a unique advantage of the convex mixture parameterization.
+On BFCL and MetaTool, fixed source shrinkage matches or exceeds the stack, and the matched pairwise
+GCE comparison reinforces this boundary. The results apply to fixed-feature classifiers. The secondary
+language-model fine-tuning studies did not evaluate a deployed ensemble of calibrated adapters.
+Reproducibility, declarations, and AI assistance
+Data and code availability. Code and benchmark artifacts from an earlier release are hosted in the project
+repository (identifier withheld for double-blind TMLR review). All numerical tables and figures in this
+manuscript are generated reproducibly from archived result files as mapped in the supplementary data and
+17
+
+script provenance table. [Pending: Public release of the submission snapshot and replication artifacts.]
+The project code uses the MIT license; upstream MetaTool uses the MIT license, and upstream BFCL lists
+Apache-2.0. Redistribution of the derivatives and feedback records is subject to the applicable upstream
+terms.
+CRediT author contributions. [Pending: Author-approved contributor roles.]
+Funding. [Pending: Author-confirmed funding sources, grant identifiers, or declaration of no funding.]
+Competing interests. [Pending: Author-approved competing-interest disclosure.]
+Generative AI and verification. During preparation of this manuscript, OpenAI Codex, Anthropic Claude,
+and Gemini were used to assist with drafting, editing, and checking reproducibility scripts. The V13 analysis
+scripts and archived outputs provide the numerical record for author review.
+References
+[1] S. G. Patil, T. Zhang, X. Wang, J. E. Gonzalez, Gorilla: Large language model connected with massive
+APIs, in: Advances in Neural Information Processing Systems, Vol. 37, 2024.
+[2] Y. Qin, S. Liang, Y. Ye, K. Zhu, L. Yan, Y. Lu, Y. Lin, X. Cong, X. Tang, B. Qian, S. Zhao, L. Hong,
+R. Tian, R. Xie, J. Zhou, M. Gerstein, D. Li, Z. Liu, M. Sun, ToolLLM: Facilitating large language
+models to master 16000+ real-world APIs, in: International Conference on Learning Representations,
+2024.
+[3] H. Song, M. Kim, D. Park, Y. Shin, J.-G. Lee, Learning from noisy labels with deep neural networks: A
+survey, IEEE Transactions on Neural Networks and Learning Systems 34 (11) (2023) 8135–8153.
+[4] D. Hendrycks, M. Mazeika, D. Wilson, K. Gimpel, Using trusted data to train deep networks on labels
+corrupted by severe noise, in: Advances in Neural Information Processing Systems, Vol. 31, 2018.
+URL https://proceedings.neurips.cc/paper/2018/hash/ad554d8c3b06d6b97ee76a2448bd7913-Abstract.
+html
+[5] S. G. Patil, H. Mao, F. Yan, C. C.-J. Ji, V. Suresh, I. Stoica, J. E. Gonzalez, The berkeley function calling
+leaderboard (BFCL): From tool use to agentic evaluation of large language models, in: International
+Conference on Machine Learning, Vol. 267, 2025, pp. 48371–48392.
+URL https://proceedings.mlr.press/v267/patil25a.html
+[6] Y. Huang, J. Shi, Y. Li, C. Fan, S. Wu, Q. Zhang, Y. Liu, P. Zhou, Y. Wan, N. Z. Gong, L. Sun,
+MetaTool benchmark for large language models: Deciding whether to use tools and which to use, in:
+International Conference on Learning Representations, 2024.
+URL https://arxiv.org/abs/2310.03128
+[7] A. N. Angelopoulos, S. Bates, E. J. Candès, M. I. Jordan, L. Lei, Learn then test: Calibrating predictive
+algorithms to achieve risk control, arXiv:2110.01052 (2021).
+URL https://arxiv.org/abs/2110.01052
+[8] A. Yang, et al., Qwen3 technical report, arXiv:2505.09388 (2025).
+URL https://arxiv.org/abs/2505.09388
+[9] G. Patrini, A. Rozza, A. K. Menon, R. Nock, L. Qu, Making deep neural networks robust to label noise:
+A loss correction approach, in: IEEE Conference on Computer Vision and Pattern Recognition, 2017,
+pp. 2233–2241. doi:10.1109/CVPR.2017.240.
+[10] C. Northcutt, L. Jiang, I. Chuang, Confident learning: Estimating uncertainty in dataset labels, Journal
+of Artificial Intelligence Research 70 (2021) 1373–1411.
+[11] A. Veit, N. Alldrin, G. Chechik, I. Krasin, A. Gupta, S. Belongie, Learning from noisy large-scale datasets
+with minimal supervision, in: IEEE Conference on Computer Vision and Pattern Recognition, 2017.
+18
+
+[12] Z. Zhang, M. R. Sabuncu, Generalized cross entropy loss for training deep neural networks with noisy
+labels, in: Advances in Neural Information Processing Systems, Vol. 31, 2018.
+URL https://proceedings.neurips.cc/paper/2018/hash/f2925f97bc13ad2852a7a551802feea0-Abstract.
+html
+[13] Y. Wang, X. Ma, Z. Chen, Y. Luo, J. Yi, J. Bailey, Symmetric cross entropy for robust learning
+with noisy labels, in: IEEE/CVF International Conference on Computer Vision, 2019, pp. 322–330.
+doi:10.1109/ICCV.2019.00041.
+[14] S. Liu, J. Niles-Weed, N. Razavian, C. Fernandez-Granda, Early-learning regularization prevents
+memorization of noisy labels, in: Advances in Neural Information Processing Systems, Vol. 33, 2020, pp.
+20331–20342.
+URL https://proceedings.neurips.cc/paper/2020/hash/ea89621bee7c88b2c5be6681c8ef4906-Abstract.
+html
+[15] J. Li, R. Socher, S. C. H. Hoi, DivideMix: Learning with noisy labels as semi-supervised learning, in:
+International Conference on Learning Representations, 2020.
+URL https://openreview.net/forum?id=HJgExaVtwr
+[16] B. Han, Q. Yao, X. Yu, G. Niu, M. Xu, W. Hu, I. Tsang, M. Sugiyama, Co-teaching: Robust training
+of deep neural networks with extremely noisy labels, in: Advances in Neural Information Processing
+Systems, Vol. 31, 2018.
+URL https://proceedings.neurips.cc/paper/2018/hash/a19744e268754fb0148b017647355b7b-Abstract.
+html
+[17] X. Yu, B. Han, J. Yao, G. Niu, I. Tsang, M. Sugiyama, How does disagreement help generalization against
+label corruption?, in: International Conference on Machine Learning, Vol. 97, 2019, pp. 7164–7173.
+URL https://proceedings.mlr.press/v97/yu19b.html
+[18] M. Ren, W. Zeng, B. Yang, R. Urtasun, Learning to reweight examples for robust deep learning, in:
+International Conference on Machine Learning, Vol. 80, 2018, pp. 4334–4343.
+URL https://proceedings.mlr.press/v80/ren18a.html
+[19] J. Shu, Q. Xie, L. Yi, Q. Zhao, S. Zhou, Z. Xu, D. Meng, Meta-Weight-Net: Learning an explicit mapping
+for sample weighting, in: Advances in Neural Information Processing Systems, Vol. 32, 2019.
+URL https://proceedings.neurips.cc/paper/2019/hash/e58cc5ca94270acaceed13bc82dfedf7-Abstract.
+html
+[20] L. Jiang, Z. Zhou, T. Leung, L.-J. Li, L. Fei-Fei, MentorNet: Learning data-driven curriculum for very
+deep neural networks on corrupted labels, in: International Conference on Machine Learning, Vol. 80,
+2018, pp. 2304–2313.
+URL https://proceedings.mlr.press/v80/jiang18c.html
+[21] G. Zheng, A. H. Awadallah, S. Dumais, Meta label correction for noisy label learning, Proceedings of
+the AAAI Conference on Artificial Intelligence 35 (12) (2021) 11053–11061. doi:10.1609/aaai.v35i12.
+17319.
+[22] S. Dudoit, M. J. van der Laan, Asymptotics of cross-validated risk estimation in estimator selection and
+performance assessment, Statistical Methodology 2 (2) (2005) 131–154. doi:10.1016/j.stamet.2005.
+02.003.
+[23] S. Arlot, A. Celisse, A survey of cross-validation procedures for model selection, Statistics Surveys 4
+(2010) 40–79. doi:10.1214/09-SS054.
+[24] D. H. Wolpert, Stacked generalization, Neural Networks 5 (2) (1992) 241–259.
+S0893-6080(05)80023-1.
+
+doi:10.1016/
+
+[25] L. Breiman, Stacked regressions, Machine Learning 24 (1996) 49–64. doi:10.1023/A:1018046112532.
+
+19
+
+[26] R. A. Jacobs, M. I. Jordan, S. J. Nowlan, G. E. Hinton, Adaptive mixtures of local experts, Neural
+Computation 3 (1) (1991) 79–87.
+[27] M. J. van der Laan, E. C. Polley, A. E. Hubbard, Super learner, Statistical Applications in Genetics and
+Molecular Biology 6 (1) (2007) Article 25. doi:10.2202/1544-6115.1309.
+[28] Y. Yao, A. Vehtari, D. Simpson, A. Gelman, Using stacking to average bayesian predictive distributions,
+Bayesian Analysis 13 (3) (2018) 917–1007. doi:10.1214/17-BA1091.
+[29] C. Guo, G. Pleiss, Y. Sun, K. Q. Weinberger, On calibration of modern neural networks, in: Proceedings
+of the 34th International Conference on Machine Learning, Vol. 70 of Proceedings of Machine Learning
+Research, 2017, pp. 1321–1330.
+URL https://proceedings.mlr.press/v70/guo17a.html
+[30] G. Hinton, O. Vinyals, J. Dean, Distilling the knowledge in a neural network, arXiv preprint
+arXiv:1503.02531 (2015).
+[31] A. Niculescu-Mizil, R. Caruana, Predicting good probabilities with supervised learning, in: Proceedings
+of the 22nd International Conference on Machine Learning, 2005, pp. 625–632.
+[32] M. Kull, M. Perello-Nieto, M. Kängsepp, T. Silva Filho, H. Song, P. Flach, Beyond temperature scaling:
+Obtaining well-calibrated multi-class probabilities with dirichlet calibration, in: Advances in Neural
+Information Processing Systems, Vol. 32, 2019.
+[33] B. Lakshminarayanan, A. Pritzel, C. Blundell, Simple and scalable predictive uncertainty estimation using
+deep ensembles, in: Advances in Neural Information Processing Systems, Vol. 30, 2017, pp. 6402–6413.
+[34] A. P. Dawid, A. M. Skene, Maximum likelihood estimation of observer error-rates using the EM
+algorithm, Journal of the Royal Statistical Society: Series C (Applied Statistics) 28 (1) (1979) 20–28.
+doi:10.2307/2346806.
+[35] V. C. Raykar, S. Yu, L. H. Zhao, G. H. Valadez, C. Florin, L. Bogoni, L. Moy, Learning from crowds,
+Journal of Machine Learning Research 11 (2010) 1297–1322.
+URL https://www.jmlr.org/papers/v11/raykar10a.html
+[36] D. Hovy, T. Berg-Kirkpatrick, A. Vaswani, E. Hovy, Learning whom to trust with MACE, in: Proceedings
+of NAACL-HLT, 2013, pp. 1120–1130.
+URL https://aclanthology.org/N13-1132/
+[37] F. Rodrigues, F. Pereira, Deep learning from crowds, in: AAAI Conference on Artificial Intelligence,
+Vol. 32, 2018. doi:10.1609/aaai.v32i1.11506.
+[38] M. Li, A. Fahlström Myrman, T. Mu, S. Ananiadou, Modelling instance-level annotator reliability
+for natural language labelling tasks, in: Proceedings of NAACL-HLT, 2019, pp. 2873–2883. doi:
+10.18653/v1/N19-1295.
+[39] A. Ratner, S. H. Bach, H. Ehrenberg, J. Fries, S. Wu, C. Ré, Snorkel: Rapid training data creation
+with weak supervision, Proceedings of the VLDB Endowment 11 (3) (2017) 269–282. doi:10.14778/
+3157794.3157797.
+[40] A. N. Angelopoulos, S. Bates, C. Fannjiang, M. I. Jordan, T. Zrnic, Prediction-powered inference, Science
+382 (6671) (2023) 669–674. doi:10.1126/science.adi6000.
+[41] A. N. Angelopoulos, J. C. Duchi, T. Zrnic, PPI++:
+arXiv:2311.01453 (2023).
+URL https://arxiv.org/abs/2311.01453
+
+20
+
+Efficient prediction-powered inference,
+
+[42] R. Rafailov, A. Sharma, E. Mitchell, C. D. Manning, S. Ermon, C. Finn, Direct preference optimization:
+Your language model is secretly a reward model, in: Advances in Neural Information Processing Systems,
+Vol. 36, 2023.
+URL https://proceedings.neurips.cc/paper_files/paper/2023/hash/a85b405ed65c6477a4fe8302b5e06ce7-Abstract-Conferen
+html
+[43] S. Ray Chowdhury, A. Kini, N. Natarajan, Provably robust DPO: Aligning language models with noisy
+feedback, in: International Conference on Machine Learning, Vol. 235, 2024, pp. 42258–42274.
+URL https://proceedings.mlr.press/v235/ray-chowdhury24a.html
+[44] E. Mitchell, Conservative DPO (DPO with noisy preferences), Technical note, version 1.1 (2023).
+URL https://ericmitchell.ai/cdpo.pdf
+[45] X. Liang, C. Chen, S. Qiu, J. Wang, Y. Wu, Z. Fu, H. Chen, F. Wu, J. Ye, ROPO: Robust preference
+optimization for large language models, in: International Conference on Machine Learning, Vol. 267,
+2025, pp. 37131–37161.
+URL https://proceedings.mlr.press/v267/liang25d.html
+[46] J. Huang, R. Zong, Y. Feng, L. Ma, L. Shang, Y. Zhang, Reliability-aware LLM alignment from
+inconsistent human feedback, in: International Conference on Machine Learning, Vol. 306, 2026, pp.
+48601–48620.
+URL https://proceedings.mlr.press/v306/huang26co.html
+[47] M. J. van der Laan, S. Dudoit, A. W. van der Vaart, The cross-validated adaptive epsilon-net estimator,
+Statistics & Decisions 24 (3) (2006) 373–395. doi:10.1524/stnd.2006.24.3.373.
+[48] Y. Bengio, Y. Grandvalet, No unbiased estimator of the variance of K-fold cross-validation, Journal of
+Machine Learning Research 5 (2004) 1089–1105.
+URL https://www.jmlr.org/papers/v5/grandvalet04a.html
+[49] S. Xiao, Z. Liu, P. Zhang, N. Muennighoff, D. Lian, J.-Y. Nie, C-Pack: Packed resources for general
+chinese embeddings, in: ACM SIGIR Conference on Research and Development in Information Retrieval,
+2024, pp. 641–649. doi:10.1145/3626772.3657878.
+[50] T. Dettmers, A. Pagnoni, A. Holtzman, L. Zettlemoyer, QLoRA: Efficient finetuning of quantized LLMs,
+in: Advances in Neural Information Processing Systems, Vol. 36, 2023.
+URL https://proceedings.neurips.cc/paper_files/paper/2023/hash/1feb87871436031bdc0f2beaa62a049b-Abstract.
+html
+[51] J. Wei, Z. Zhu, H. Cheng, T. Liu, G. Niu, Y. Liu, Learning with noisy labels revisited: A study using
+real-world human annotations, in: International Conference on Learning Representations, 2022.
+URL https://openreview.net/forum?id=TBWA6PLJZQm
+
+21
+
+

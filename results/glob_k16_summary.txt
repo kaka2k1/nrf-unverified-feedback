@@ -1,0 +1,38 @@
+MERGED 30720 rows 240 combos
+         testbed                a             b  cells  seeds  delta    lo    hi
+results/glob_k16      g_T11_eg500 vms_stack_cal     48     20   0.09  0.06  0.11
+results/glob_k16      g_T41_eg500 vms_stack_cal     48     20   0.09  0.06  0.12
+results/glob_k16     g_T11_eg2000 vms_stack_cal     48     20   0.08  0.05  0.10
+results/glob_k16     g_T41_eg2000 vms_stack_cal     48     20   0.08  0.05  0.11
+results/glob_k16  g_T11_refit2000 vms_stack_cal     48     20   0.07  0.05  0.10
+results/glob_k16           pc_T11 vms_stack_cal     48     20   0.00 -0.03  0.03
+results/glob_k16        pc_mixnll vms_stack_cal     48     20   0.02 -0.02  0.06
+results/glob_k16    vms_stack_cal           glc     48     20   0.80  0.61  0.98
+results/glob_k16    vms_stack_cal     glc_tuned     48     20   1.07  0.91  1.24
+results/glob_k16    vms_stack_cal       glc_bag     48     20   2.70  2.39  3.01
+results/glob_k16    vms_stack_cal     unif3_cal     48     20   0.32  0.17  0.48
+results/glob_k16    vms_stack_cal     unif3_raw     48     20   0.41  0.23  0.59
+results/glob_k16 stack_cal_glcbag vms_stack_cal     48     20  -0.09 -0.14 -0.04
+results/glob_k16   stack_cal_plus vms_stack_cal     48     20  -0.00 -0.02  0.02
+results/glob_k16        glc_tuned           glc     48     20  -0.28 -0.36 -0.19
+960
+                  regret  worst
+verified_only      19.42  34.25
+glc                 1.12   2.65
+glc_tuned           1.40   2.65
+glc_bag             3.03   4.79
+unif3_raw           0.73   2.05
+unif3_cal           0.64   1.74
+vms_max             1.20   1.93
+vms_stack_cal       0.33   0.86
+stack_cal_glcbag    0.41   0.93
+stack_cal_plus      0.33   0.87
+g_T11_eg500         0.24   0.81
+g_T41_eg500         0.23   0.77
+g_T11_eg2000        0.25   0.80
+g_T41_eg2000        0.25   0.80
+g_T11_refit2000     0.25   0.80
+pc_T11              0.32   0.80
+pc_mixnll           0.30   0.87
+
+[exited with code 0]

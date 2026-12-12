@@ -1,0 +1,24 @@
+\begin{table}[!htbp]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{2.5pt}
+\caption{Original DPO protocol diagnostics on Qwen3-0.6B. Pair counts are realized ranges; accuracy is in percent. This table diagnoses optimization under the original pair construction.}\label{tab:dpo_old}
+\begin{tabular}{llrrr}
+\toprule
+$\rho$ & Method & Seeds & Pairs & Accuracy \\
+\midrule
+0.05 & Ctx-EB & 5 & 49--234 & 17.60 \\
+0.05 & Ctx-EB + small-loss & 5 & 63--183 & 26.20 \\
+0.05 & Naive & 5 & 300--319 & 11.20 \\
+0.05 & Small-loss & 5 & 60--148 & 17.48 \\
+0.05 & Source prior & 5 & 95--299 & 18.84 \\
+0.05 & Verified-only & 5 & 2--7 & 45.20 \\
+0.25 & Ctx-EB & 5 & 91--139 & 20.20 \\
+0.25 & Ctx-EB + small-loss & 5 & 74--118 & 28.36 \\
+0.25 & Naive & 5 & 300--319 & 9.08 \\
+0.25 & Small-loss & 5 & 73--113 & 27.40 \\
+0.25 & Source prior & 5 & 174--254 & 9.56 \\
+0.25 & Verified-only & 5 & 22--37 & 51.88 \\
+\bottomrule
+\end{tabular}
+\end{table}

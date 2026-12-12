@@ -1,0 +1,22 @@
+\begin{table}[!htbp]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{2.8pt}
+\caption{Global-temperature disentangling and baselines on fresh real-data seeds 40--59 (BFCL: 1 learner $\times$ 4 budgets = 80 runs; MetaTool: 3 learners $\times$ 4 budgets = 240 runs). Regret is mean / worst-cell gap (accuracy points) to the per-seed retrospective selector; contrasts report \texttt{Stack-Cal $-$ Method} (positive values favor \texttt{VMS-Stack-Cal}) with 95\% seed-cluster bootstrap intervals ($B=4{,}000$).}\label{tab:glob_real}
+\begin{tabular}{lrrrr}
+\toprule
+Method & BFCL Regret & BFCL Contrast & MetaTool Regret & MetaTool Contrast \\
+\midrule
+Verified-only & 2.01 / 2.62 & \textemdash & 1.24 / 2.00 & \textemdash \\
+\texttt{source\_prior@0.5} & 0.68 / 0.77 & $-0.19\;[-0.39, 0.05]$ & 0.96 / 1.68 & $+0.03\;[-0.05, 0.12]$ \\
+VMS-max & 1.15 / 1.32 & \textemdash & 1.15 / 1.95 & \textemdash \\
+\textbf{VMS-Stack-Cal} & 0.87 / 1.02 & \textemdash & 0.92 / 1.80 & \textemdash \\
+Global $T$ (11 pts, 500 EG) & 0.92 / 1.12 & $+0.05\;[-0.05, 0.16]$ & 0.89 / 1.75 & $-0.03\;[-0.11, 0.05]$ \\
+Global $T$ (41 pts, 2,000 EG) & 0.85 / 1.08 & $-0.02\;[-0.09, 0.05]$ & 0.89 / 1.75 & $-0.03\;[-0.09, 0.04]$ \\
+Global $T$ (11 pts, refit 2,000 EG) & 0.95 / 1.12 & \textemdash & 0.89 / 1.78 & \textemdash \\
+Per-cand.\ $T$ (11 pts) & 0.88 / 1.00 & \textemdash & 0.92 / 1.73 & \textemdash \\
+Per-cand.\ $T$ (mix NLL) & 0.80 / 0.98 & $-0.07\;[-0.23, 0.08]$ & 0.95 / 1.78 & $+0.03\;[-0.08, 0.13]$ \\
+Uniform calibrated top-3-CV & 0.94 / 1.10 & $+0.07\;[-0.11, 0.27]$ & 1.00 / 1.58 & $+0.07\;[-0.03, 0.18]$ \\
+\bottomrule
+\end{tabular}
+\end{table}

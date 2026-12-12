@@ -7,8 +7,8 @@ from transformers import modeling_utils
 
 
 def main():
-    if len(sys.argv) < 2 or sys.argv[1] not in {"annotate_bfcl", "kaggle_qlora"}:
-        raise SystemExit("Usage: python -m scripts.q1_pread {annotate_bfcl|kaggle_qlora} [args]")
+    if len(sys.argv) < 2 or sys.argv[1] not in {"annotate_bfcl", "kaggle_qlora", "v2_dpo"}:
+        raise SystemExit("Usage: python -m scripts.q1_pread {annotate_bfcl|kaggle_qlora|v2_dpo} [args]")
     program = sys.argv.pop(1)
     # Transformers reads a checkpoint one tensor at a time on device_map loads.
     # pread keeps pages of already-loaded tensors out of the process RSS.

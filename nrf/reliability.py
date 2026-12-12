@@ -27,7 +27,7 @@ from sklearn.linear_model import LogisticRegression
 
 METHODS = ["naive", "verified_only", "verifier_corrected", "conf_filter", "source_prior", "vcfl",
            "ctx_prior", "ca_vcfl", "instance_rel", "ds_source", "crowd_seed", "ctx_crowd", "ctx_eb", "ca_eb", "agree_eb", "ca_agree_eb",
-           "mace", "rgpo_style"]  # mace/rgpo_style: nrf/baselines.py (Q1 E4)
+           "mace", "rgpo_style", "ctx_eb_smallloss"]
 REFERENCE = ["oracle_clean"]
 EPS = 1e-4
 
@@ -207,34 +207,30 @@ def crowd_posterior(obs, prior, context=False, m_ctx=5.0, alpha_diag=4.0, alpha_
     yv = obs.y_ver.to_numpy()
     yf = obs.y_fb.to_numpy()
     src = obs.source.astype(str).to_numpy()
-    cell = (obs.source.astype(str) + "|" + obs.domain.astype(str)).to_numpy()
-    n = len(obs)
+    sources, src_idx = np.unique(src, return_inverse=True)
+    if context:
+        cells = (obs.source.astype(str) + "|" + obs.domain.astype(str)).to_numpy()
+        _, first, cell_idx = np.unique(cells, return_index=True, return_inverse=True)
+        cell_src = src_idx[first]
+    known = np.eye(K)[yv[ver]]
     post = np.asarray(prior, float).copy()
-    post[ver] = np.eye(K)[yv[ver]]
+    post[ver] = known
     A = np.full((K, K), alpha_off) + np.eye(K) * (alpha_diag - alpha_off)
     for _ in range(iters):
-        # M-step: source confusion
-        pis = {}
-        for s in np.unique(src):
-            m = src == s
-            cnt = A.copy()
-            np.add.at(cnt.T, yf[m], post[m])  # cnt[t, j] += post_i(t) for items with feedback j
-            pis[s] = cnt / cnt.sum(1, keepdims=True)
+        cnt = np.broadcast_to(A, (len(sources), K, K)).copy()
+        # Add one posterior vector along the true-label axis for each (source, feedback label).
+        np.add.at(cnt.transpose(0, 2, 1), (src_idx, yf), post)
+        pis = cnt / cnt.sum(2, keepdims=True)
         if context:
-            pic = {}
-            for c in np.unique(cell):
-                m = cell == c
-                s = src[m][0]
-                cnt = m_ctx * pis[s]
-                cnt = cnt.copy()
-                np.add.at(cnt.T, yf[m], post[m])
-                pic[c] = cnt / cnt.sum(1, keepdims=True)
-            lik = np.stack([pic[c][:, j] for c, j in zip(cell, yf)])
+            cnt = m_ctx * pis[cell_src]
+            np.add.at(cnt.transpose(0, 2, 1), (cell_idx, yf), post)
+            pic = cnt / cnt.sum(2, keepdims=True)
+            lik = pic.transpose(0, 2, 1)[cell_idx, yf]
         else:
-            lik = np.stack([pis[s][:, j] for s, j in zip(src, yf)])
+            lik = pis.transpose(0, 2, 1)[src_idx, yf]
         new = prior * lik
         new /= new.sum(1, keepdims=True)
-        new[ver] = np.eye(K)[yv[ver]]
+        new[ver] = known
         if np.abs(new - post).max() < 1e-5:
             post = new
             break
@@ -247,7 +243,7 @@ CORRECTION = ["ds_source", "crowd_seed", "ctx_crowd"]
 
 def method_weights(method: str, obs: pd.DataFrame, p_seed: np.ndarray, tau: float = 0.5,
                    gamma: float = 2.0, y_true_for_oracle: np.ndarray | None = None, **kw):
-    """p_seed: [N,4] seed-model probabilities over the 4 tools (or [N] = p_seed(y_fb|x), then correction
+    """p_seed: [N,K] seed-model probabilities over the tools (or [N] = p_seed(y_fb|x), then correction
     methods are unavailable). Returns labels, weights, q (q may be None)."""
     ver = obs.verified.to_numpy().astype(bool)
     y_fb = obs.y_fb.to_numpy()
@@ -255,18 +251,26 @@ def method_weights(method: str, obs: pd.DataFrame, p_seed: np.ndarray, tau: floa
     n = len(obs)
     p_seed = np.asarray(p_seed, float)
     p_seed_fb = p_seed[np.arange(n), y_fb] if p_seed.ndim == 2 else p_seed
+    if method == "ctx_eb_smallloss":
+        from .baselines import crossfit_reliability_features
+
+        X = crossfit_reliability_features(obs, kw["fit_score"], kw.get("rng_seed", 0))
+        q = _calibrate(X, ver, y_fb == obs.y_ver.to_numpy())
+        return y_cor, np.where(ver, 1.0, np.where(q >= tau, q ** gamma, 0.0)), q
     if method in ("mace", "rgpo_style"):
         from .baselines import mace_weights, rgpo_style_weights
-        return (mace_weights if method == "mace" else rgpo_style_weights)(obs, tau, gamma)
+        K = p_seed.shape[1] if p_seed.ndim == 2 else 4
+        return (mace_weights if method == "mace" else rgpo_style_weights)(obs, tau, gamma, K=K)
     if method in CORRECTION:
         assert p_seed.ndim == 2, "correction methods need the full seed distribution"
+        K = p_seed.shape[1]
         if method == "ds_source":
-            cp = np.bincount(y_cor, minlength=4) + 1.0
+            cp = np.bincount(y_cor, minlength=K) + 1.0
             prior = np.tile(cp / cp.sum(), (n, 1))
         else:
             prior = np.clip(p_seed, 1e-3, 1)
             prior /= prior.sum(1, keepdims=True)
-        post = crowd_posterior(obs, prior, context=(method == "ctx_crowd"))
+        post = crowd_posterior(obs, prior, context=(method == "ctx_crowd"), K=K)
         lab = post.argmax(1)
         q = post.max(1)
         w = np.where(q >= tau, q ** gamma, 0.0)

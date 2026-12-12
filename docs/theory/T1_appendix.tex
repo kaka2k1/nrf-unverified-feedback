@@ -1,0 +1,61 @@
+\section{Proof of the binary mean exchange rate}
+\label{app:t1-binary}
+
+On verified items, $Y_iZ_i=F_i$, and the $F_i$ are independent of
+all $Y_i$ and of the unverified flips. Consequently $K$ is independent
+of both sums used in $T_w$, and these sums are mutually independent.
+Their means are $m\mu$ and $lb\mu$, and their variances are $mv$ and
+$lu$. Subtracting $\mu$ from the conditional mean of $T_w$ gives
+$\mu lw(b-w)/D_w$. The conditional variance is
+$(mv+lw^2u)/D_w^2$. Averaging the sum of the conditional variance
+and squared conditional bias yields the stated error formula.
+For $w=W$, averaging uses the mass
+$\binom{m}{k}((1+b)/2)^k((1-b)/2)^{m-k}$ at each $k$.
+
+With $w=b$, substituting the variance into $v/(mM)$ gives
+$(1+x)^2/(1+cx)$. Because $1\le c\le2$, its derivative in $x$ is
+\[
+ \frac{(1+x)(2-c+cx)}{(1+cx)^2}>0
+ \qquad (x>0).
+\]
+The variable $x$ strictly decreases with $\rho$, and continuity
+gives the endpoint at $\rho=1$. As $\rho\to0$,
+$R_{\rm or}\sim x/c$, giving $\rho R_{\rm or}\to b^2v/u$.
+At $\mu=0$, $c=1$, so the equivalent count is $m+lb^2$.
+
+For the plug-in, let $U=2K/m-1$. The law of large numbers gives
+$W\to b$ in probability. At $\mu=0$ the risk equals
+$\mathbb E[D_W^{-1}]$. Since $n/D_W$ is bounded by $1/d^2$
+and converges in probability to $1/b^2$ along the stated sequence,
+its expectation also converges to $1/b^2$.
+
+For fixed $\mu\ne0$, the conditional variance is bounded by
+$\max(v,u)/(nd^2)$ since $D_W\ge nd^2$. Its contribution to $mM$
+therefore vanishes. The variable $U$ is the mean of $m$ independent
+bounded flips, so $m\mathbb E[(U-b)^2]=1-b^2$. Expanding the fourth
+power of the centered sum leaves only individual fourth moments
+and pairs of second moments, giving
+$\mathbb E[(U-b)^4]=O(m^{-2})$. Clipping contracts distance to $b$
+and changes $U$ only if $|U-b|\ge\delta=\min(b-d,h-b)>0$. Hence
+\[
+ 0\le m\mathbb E[(U-b)^2-(W-b)^2]
+ \le m\mathbb E[(U-b)^4]/\delta^2\longrightarrow0.
+\]
+The coefficient $f_\rho(w)=(lw/D_w)^2$ converges uniformly on
+$[d,h]$ to $1/w^2$. The error from replacing it by $1/w^2$ in
+$m\mathbb E[f_\rho(W)(W-b)^2]$ tends to zero because
+$m\mathbb E[(W-b)^2]\le 1-b^2$. The function $1/w^2$ is Lipschitz
+on $[d,h]$, and Cauchy--Schwarz gives
+$m\mathbb E|W-b|^3
+ \le m(\mathbb E[(U-b)^2]\mathbb E[(U-b)^4])^{1/2}=O(m^{-1/2})$.
+Thus replacing $1/W^2$ by $1/b^2$ also incurs an error tending to
+zero. We obtain $mM\to\mu^2(1-b^2)/b^2$, which proves the limit.
+
+Finally, take the example in Proposition~\ref{prop:t1-binary}.
+The summands at $k=5,6,7,8,9$ strictly exceed $0.0102$, $0.0125$,
+$0.0123$, $0.0114$, and $0.0059$, respectively, from the stated
+binomial masses and error formula. Hence $M>0.0523>v/m=0.051$,
+which yields $R_{\rm plug}<1$ at $\rho=1/4$. For the same $n$ at
+$\rho=1$, $l=0$ and the estimator equals the verified-only mean,
+so $R_{\rm plug}=1$. This also disproves monotone decrease for
+the plug-in.

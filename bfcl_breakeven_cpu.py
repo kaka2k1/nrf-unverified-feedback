@@ -12,6 +12,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
 import time
 
 import numpy as np
@@ -29,13 +30,19 @@ METHODS = ["naive", "verifier_corrected", "conf_filter", "source_prior", "ctx_eb
            "oracle_clean"]
 
 
-def make_split(items, preds, seed, n_test, n_seed, verify_rate):
+def make_split(items, preds, seed, n_test, n_seed, verify_rate, sources=SOURCES, strong_share=None):
     """Copy of real_feedback.make_split (kept identical; importing real_feedback needs the GPU stack)."""
     rng = np.random.default_rng(seed)
     perm = rng.permutation(len(items))
     te, sd, ad = perm[:n_test], perm[n_test:n_test + n_seed], perm[n_test + n_seed:]
-    src = rng.integers(len(SOURCES), size=len(ad))
-    y_fb = np.array([preds[SOURCES[s]][i] for s, i in zip(src, ad)])
+    if strong_share is None:
+        src = rng.integers(len(sources), size=len(ad))
+    else:
+        src = rng.integers(len(sources) - 1, size=len(ad))
+        # Keep the split and verifier masks paired with the original seven-source runs.
+        mixing = np.random.default_rng(np.random.SeedSequence([seed, len(sources)]))
+        src[mixing.random(len(ad)) < strong_share] = len(sources) - 1
+    y_fb = np.array([preds[sources[s]][i] for s, i in zip(src, ad)])
     gold = np.array([items[i]["gold"] for i in ad])
     ver = rng.random(len(ad)) < verify_rate
     adapt = pd.DataFrame(dict(source=src, domain=[items[i]["context"] for i in ad], y_fb=y_fb, y_true=gold,
@@ -44,17 +51,33 @@ def make_split(items, preds, seed, n_test, n_seed, verify_rate):
 
 
 class PairLearner:
-    def __init__(self, items, E, view, C):
+    def __init__(self, items, E, view, C, tfidf=False):
+        from scipy.sparse import hstack, vstack
+        from sklearn.feature_extraction.text import TfidfVectorizer
+
         self.C = C
+        self.stack = vstack if tfidf else np.vstack
+        self.vectorizer = TfidfVectorizer(ngram_range=(1, 2), sublinear_tf=True).fit(E) if tfidf else None
         self.feat = []
         for it in items:
-            q = E[it["query"]]
-            cs = np.stack([E[self.ctext(c, view)] for c in it["candidates"]])
-            self.feat.append(np.c_[cs * q, cs @ q])
+            names = [self.ctext(c, view) for c in it["candidates"]]
+            if tfidf:
+                q = self.vectorizer.transform([it["query"]])
+                cs = self.vectorizer.transform([self.tfidf_name(name) for name in names])
+                self.feat.append(hstack([cs.multiply(q), cs @ q.T], format="csr"))
+            else:
+                q = E[it["query"]]
+                cs = np.stack([E[name] for name in names])
+                self.feat.append(np.c_[cs * q, cs @ q])
 
     @staticmethod
     def ctext(c, view):
         return c["name"] if view == "names" else f"{c['name']}: {c['description']}"
+
+    @staticmethod
+    def tfidf_name(name):
+        # Let snake_case and camelCase tools share lexical features with ordinary query text.
+        return re.sub(r"(?<=[a-z0-9])(?=[A-Z])", " ", name.replace("_", " "))
 
     def fit(self, idx, labels, w):
         X, y, sw = [], [], []
@@ -63,18 +86,23 @@ class PairLearner:
                 continue
             F = self.feat[i]
             X.append(F)
-            t = np.zeros(len(F))
+            n = F.shape[0]
+            t = np.zeros(n)
             t[l] = 1
             y.append(t)
-            sw.append(np.full(len(F), ww))
-        self.clf = LogisticRegression(C=self.C, max_iter=3000).fit(np.vstack(X), np.concatenate(y),
+            sw.append(np.full(n, ww))
+        self.clf = LogisticRegression(C=self.C, max_iter=3000).fit(self.stack(X), np.concatenate(y),
                                                                    sample_weight=np.concatenate(sw))
         return self
 
     def proba(self, idx):
+        if len(idx) == 0:
+            return []
+        feat = [self.feat[i] for i in idx]
+        cuts = np.cumsum([block.shape[0] for block in feat[:-1]])
+        scores = self.clf.decision_function(self.stack(feat))
         out = []
-        for i in idx:
-            s = self.clf.decision_function(self.feat[i])
+        for s in np.split(scores, cuts):
             z = np.exp(s - s.max())
             out.append(z / z.sum())
         return out

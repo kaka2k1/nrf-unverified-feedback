@@ -1,0 +1,74 @@
+\begin{table}[!htbp]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{3.0pt}
+\caption{Slice-level paired accuracy contrasts (points) with unadjusted pointwise 95\% seed-cluster bootstrap intervals ($B=4{,}000$) for fresh $K=4$ and $K=16$ global-$T$ disentangling and stronger baselines (seeds 80--99; descriptive, not multiplicity-adjusted). Primary blocks report \texttt{Stack-Cal $-$ Method} (positive values favor \texttt{VMS-Stack-Cal}); the final block reports the auxiliary contrast \texttt{GLC (CV-tuned $C$) $-$ GLC (default)}.}\label{tab:glob_breakdown_ci}
+\begin{tabular}{lrr}
+\toprule
+Slice & K4 (seeds 80--99) & K16 (seeds 80--99) \\
+\midrule
+\multicolumn{3}{l}{\emph{Stack-Cal minus GLC (default)}} \\
+Learner: BGE-base & $+0.41\;[0.20, 0.63]$ & $+0.35\;[0.19, 0.51]$ \\
+Learner: BGE-small & $+0.17\;[-0.03, 0.38]$ & $+0.52\;[0.31, 0.76]$ \\
+Learner: TF-IDF & $+0.31\;[0.06, 0.58]$ & $+1.52\;[1.17, 1.86]$ \\
+Noise: context 20\% & $-0.06\;[-0.21, 0.10]$ & $+0.37\;[0.09, 0.67]$ \\
+Noise: context 40\% & $+0.76\;[0.40, 1.14]$ & $+1.19\;[0.83, 1.59]$ \\
+Noise: source 40\% & $+0.55\;[0.30, 0.83]$ & $+1.17\;[0.75, 1.62]$ \\
+Noise: uniform 20\% & $-0.06\;[-0.21, 0.09]$ & $+0.46\;[0.19, 0.75]$ \\
+\midrule
+\multicolumn{3}{l}{\emph{Stack-Cal minus GLC (CV-tuned $C$)}} \\
+Learner: BGE-base & $+0.68\;[0.52, 0.86]$ & $+0.64\;[0.44, 0.85]$ \\
+Learner: BGE-small & $+0.65\;[0.39, 0.93]$ & $+0.91\;[0.70, 1.13]$ \\
+Learner: TF-IDF & $+0.89\;[0.56, 1.25]$ & $+1.67\;[1.34, 1.99]$ \\
+Noise: context 20\% & $+0.38\;[0.16, 0.64]$ & $+0.78\;[0.48, 1.07]$ \\
+Noise: context 40\% & $+1.27\;[0.90, 1.66]$ & $+1.31\;[0.96, 1.68]$ \\
+Noise: source 40\% & $+0.97\;[0.59, 1.40]$ & $+1.40\;[0.97, 1.83]$ \\
+Noise: uniform 20\% & $+0.35\;[0.17, 0.55]$ & $+0.82\;[0.55, 1.12]$ \\
+\midrule
+\multicolumn{3}{l}{\emph{Stack-Cal minus GLC (bagged, resampled $V{+}U$)}} \\
+Learner: BGE-base & $+1.11\;[0.86, 1.35]$ & $+2.08\;[1.78, 2.40]$ \\
+Learner: BGE-small & $+1.32\;[1.06, 1.64]$ & $+2.81\;[2.39, 3.28]$ \\
+Learner: TF-IDF & $+1.92\;[1.63, 2.24]$ & $+3.22\;[2.84, 3.59]$ \\
+Noise: context 20\% & $+1.13\;[0.82, 1.46]$ & $+2.05\;[1.61, 2.50]$ \\
+Noise: context 40\% & $+1.95\;[1.60, 2.30]$ & $+3.39\;[2.94, 3.82]$ \\
+Noise: source 40\% & $+1.63\;[1.20, 2.07]$ & $+3.45\;[3.00, 3.89]$ \\
+Noise: uniform 20\% & $+1.09\;[0.81, 1.38]$ & $+1.94\;[1.52, 2.40]$ \\
+\midrule
+\multicolumn{3}{l}{\emph{Stack-Cal minus Uniform-3 (calibrated)}} \\
+Learner: BGE-base & $+0.08\;[-0.04, 0.21]$ & $+0.10\;[-0.05, 0.25]$ \\
+Learner: BGE-small & $+0.15\;[0.04, 0.26]$ & $+0.25\;[0.05, 0.45]$ \\
+Learner: TF-IDF & $+0.83\;[0.59, 1.08]$ & $+0.60\;[0.39, 0.85]$ \\
+Noise: context 20\% & $+0.21\;[0.00, 0.44]$ & $+0.14\;[-0.09, 0.37]$ \\
+Noise: context 40\% & $+0.57\;[0.29, 0.85]$ & $+0.55\;[0.28, 0.87]$ \\
+Noise: source 40\% & $+0.50\;[0.24, 0.75]$ & $+0.29\;[0.08, 0.52]$ \\
+Noise: uniform 20\% & $+0.14\;[-0.04, 0.33]$ & $+0.29\;[0.09, 0.48]$ \\
+\midrule
+\multicolumn{3}{l}{\emph{Stack-Cal minus Global $T$ (41 pts, 2,000 EG)}} \\
+Learner: BGE-base & $+0.02\;[-0.01, 0.05]$ & $-0.07\;[-0.13, -0.01]$ \\
+Learner: BGE-small & $+0.04\;[-0.01, 0.09]$ & $-0.09\;[-0.15, -0.03]$ \\
+Learner: TF-IDF & $+0.04\;[-0.03, 0.11]$ & $-0.08\;[-0.13, -0.03]$ \\
+Noise: context 20\% & $+0.01\;[-0.03, 0.05]$ & $-0.06\;[-0.10, -0.01]$ \\
+Noise: context 40\% & $+0.05\;[-0.04, 0.14]$ & $-0.09\;[-0.17, 0.00]$ \\
+Noise: source 40\% & $+0.08\;[0.01, 0.15]$ & $-0.12\;[-0.19, -0.04]$ \\
+Noise: uniform 20\% & $-0.02\;[-0.07, 0.04]$ & $-0.06\;[-0.12, 0.00]$ \\
+\midrule
+\multicolumn{3}{l}{\emph{Stack-Cal minus Per-candidate $T$ (mixture NLL)}} \\
+Learner: BGE-base & $+0.11\;[0.03, 0.19]$ & $-0.01\;[-0.08, 0.07]$ \\
+Learner: BGE-small & $+0.20\;[0.11, 0.29]$ & $-0.01\;[-0.06, 0.05]$ \\
+Learner: TF-IDF & $+0.16\;[0.07, 0.25]$ & $-0.05\;[-0.13, 0.04]$ \\
+Noise: context 20\% & $+0.13\;[0.08, 0.18]$ & $-0.02\;[-0.09, 0.05]$ \\
+Noise: context 40\% & $+0.24\;[0.11, 0.39]$ & $-0.06\;[-0.16, 0.05]$ \\
+Noise: source 40\% & $+0.16\;[0.06, 0.26]$ & $-0.05\;[-0.18, 0.07]$ \\
+Noise: uniform 20\% & $+0.08\;[0.01, 0.15]$ & $+0.04\;[-0.03, 0.11]$ \\
+\midrule
+\multicolumn{3}{l}{\emph{Auxiliary: GLC (CV-tuned $C$) minus GLC (default)}} \\
+Learner: BGE-base & $-0.27\;[-0.41, -0.15]$ & $-0.29\;[-0.42, -0.18]$ \\
+Learner: BGE-small & $-0.48\;[-0.64, -0.33]$ & $-0.39\;[-0.58, -0.20]$ \\
+Learner: TF-IDF & $-0.58\;[-0.84, -0.35]$ & $-0.15\;[-0.25, -0.07]$ \\
+Noise: context 20\% & $-0.44\;[-0.62, -0.30]$ & $-0.41\;[-0.61, -0.23]$ \\
+Noise: context 40\% & $-0.50\;[-0.77, -0.27]$ & $-0.12\;[-0.24, -0.02]$ \\
+Noise: source 40\% & $-0.42\;[-0.69, -0.20]$ & $-0.22\;[-0.37, -0.09]$ \\
+Noise: uniform 20\% & $-0.41\;[-0.56, -0.28]$ & $-0.36\;[-0.50, -0.23]$ \\
+\bottomrule
+\end{tabular}
+\end{table}

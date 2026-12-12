@@ -1,0 +1,212 @@
+\section{Methods}
+\label{sec:methods}
+
+\paragraph{Fixed rules}
+Every rule uses the clean seed set. Verified-only keeps $V$ with its
+reference labels. Naive keeps all pool feedback as supplied, including
+the original labels on verified rows. Verifier-corrected retains every
+pool item and substitutes reference labels on $V$. This supplies a
+baseline for the practical choice of using all available information.
+
+Reliability rules estimate $q_i=\Pr(\tilde y_i=y_i\mid\text{observations})$.
+They generally give verified items weight one and use their reference
+label. For unverified items, they use the supplied label with weight
+$q_i^2\mathbb{1}(q_i\geq 0.5)$. Source prior pools verified correctness
+within source using Beta smoothing. Ctx-EB shrinks each source--context
+cell towards an additive logit prior and estimates shrinkage from
+verified counts. CA-EB calibrates the Ctx-EB score and the seed model's
+confidence in the feedback label on verified items. Small-loss filters
+feedback using predictions from the opposite half of the pool.
+Co-teaching-style iterates split filtering. The fixed-rule grids also
+test self-training, confidence filtering, adapted crowd models and a
+cross-fitted Ctx-EB plus small-loss hybrid.
+
+\paragraph{Gold Loss Correction}
+For the synthetic linear softmax learner, we adapt Gold Loss
+Correction (GLC)~\cite{hendrycks2018glc}. We fit a preliminary
+classifier on unverified feedback labels. Let $C_{ij}$ be the mean
+probability this classifier assigns to feedback class $j$ across
+trusted examples of true class $i$ in $S\cup V$. A class absent from
+the trusted data uses a uniform row. The final softmax regression uses
+cross-entropy on trusted examples and the forward-corrected loss
+$-\log\big(\sum_i p_\theta(i\mid x)C_{i\tilde y}\big)$ on
+unverified feedback. VMS estimates $C$ afresh in each training fold.
+
+The clean-feedback filter is a privileged diagnostic. It retains rows
+whose supplied feedback agrees with the reference, including the cases
+in which this check requires hidden labels. It drops verified
+disagreements rather than replacing their labels. It measures one
+filtering policy with extra information and can have lower accuracy
+than another policy.
+
+\paragraph{Candidate mixtures}
+The linear-learner menu contains verified-only, naive,
+verifier-corrected, source prior, Ctx-EB, CA-EB, small-loss and
+co-teaching-style. The synthetic menu also includes GLC and a
+pretrain--finetune baseline (\texttt{ptft}). That baseline first
+fits on the clean seed and all adaptation labels, substituting
+reference labels on verified rows. It then starts from those
+parameters and refits on clean examples with an L2-SP penalty
+toward the pretrained weights. BFCL and MetaTool use a pairwise
+scorer with variable, item-specific candidate sets. Their menus use
+the same base rules, with probabilities normalized over each item's
+candidates. The linear menus include versions of naive, Ctx-EB and source
+prior whose unverified weights are multiplied by
+$\lambda\in\{0.25,0.5\}$. This gives $M=16$ synthetic candidates
+and $M=14$ on BFCL and MetaTool. Shrinkage leaves each rule's handling of
+verified rows intact, including naive's use of the supplied label there.
+The SFT selector has a separate menu consisting of
+verified-only, source prior, Ctx-EB and CA-EB.
+
+\paragraph{Clean cross-validation}
+Split $S\cup V$ into $F$ approximately equally sized random folds
+($F=5$ for linear learners; $F$ denotes the number of folds and $K$
+the number of actions).
+For each fold, remove its items from supervised training and from the
+pool used to estimate reliability. In particular, a held-out verified
+item's noisy counterpart is removed as well. Train the seed scorer on
+the fold's seed training subset, re-estimate reliability and fit each
+candidate. Evaluate only on the held-out clean reference labels.
+Frozen BGE embeddings and the training-pool TF-IDF representation are
+reused across folds. The latter can include held-out text in its
+vocabulary and document frequencies while excluding the held-out labels
+from all supervised fitting. Each clean item contributes a label
+and one out-of-fold predictive distribution per candidate.
+
+\paragraph{Calibrated stacking}
+For each candidate $j$, let $p_{ij}$ be its out-of-fold distribution
+for item $i$. For a distribution $p$ over item-specific choices $a$,
+define
+\[
+g_T(p)(a)=\frac{\max\{p(a),10^{-9}\}^{1/T}}
+                  {\sum_b\max\{p(b),10^{-9}\}^{1/T}}.
+\]
+Choose one scalar $T_j$ per candidate to minimize mean out-of-fold
+negative log-likelihood, with the assigned reference-label
+probability floored at $10^{-9}$ inside the log. The grid is
+$\{10^{-1+q/20}:q=0,\ldots,40\}$. Then fit simplex weights
+$w_j\geq 0$, $\sum_j w_j=1$ on those same clean predictions and labels,
+minimizing
+\[
+-\frac{1}{|S\cup V|}\sum_i
+     \log\!\left(\sum_j w_j\max\{g_{T_j}(p_{ij})(y_i),10^{-6}\}\right).
+\]
+The exponentiated-gradient optimizer starts at uniform weights and uses
+2,000 iterations at step size $0.5$. On a new item, apply the learned
+temperatures to each candidate's full-data distribution
+$p_j^{\rm full}$ and predict with
+$\arg\max_a\sum_j w_j g_{T_j}(p_j^{\rm full})(a)$.
+Uncalibrated VMS-Stack mixes the original distributions and uses their
+out-of-fold reference-label probabilities in the same weight objective.
+The temperatures and weights use only clean validation labels.
+Candidate training can use the observable feedback according to its rule.
+Because temperature scaling~\cite{guo2017calibration,hinton2015distilling} of a single candidate is strictly monotonic in
+its logits and leaves its argmax unchanged, scaling acts only
+by rebalancing the candidates' confidence scales~\cite{niculescumizil2005predicting,kull2019dirichlet} entering convex mixing~\cite{jacobs1991adaptive,yao2018stacking}.
+
+In the ablation controls, the single global-temperature variant
+(\texttt{abl\_global\_T}) differs from per-candidate Stack-Cal in three
+coupled ways: it shares one scalar $T$, searches a coarser 11-point grid
+$\{10^{-1+q/5}:q=0,\ldots,10\}$ instead of 41 points with 500 instead of
+2,000 exponentiated-gradient steps per grid point, and chooses $T$ to
+minimize the \emph{mixture's} out-of-fold negative log-likelihood rather
+than each candidate's individual out-of-fold NLL. To isolate these
+factors, we evaluate a factorial grid crossing 11- vs.\ 41-point grids and 500 vs.\
+2,000 EG steps (\texttt{g\_T11\_eg500}, \texttt{g\_T41\_eg500},
+\texttt{g\_T11\_eg2000}, \texttt{g\_T41\_eg2000}, plus post-selection
+refit \texttt{g\_T11\_refit2000}), a shared global temperature chosen by
+pooled individual candidate OOF NLL (\texttt{g\_indiv}), per-candidate 11-point scaling
+(\texttt{pc\_T11}), and per-candidate temperatures tuned directly to
+minimize mixture OOF NLL via two coordinate-descent sweeps
+(\texttt{pc\_mixnll}).
+
+We also test mechanism comparators from the same OOF predictions:
+weighted hard voting using Stack-Cal
+weights on candidate argmax one-hot predictions (\texttt{mech\_wvote}, testing hard vs.\ soft aggregation at fixed weights),
+uniform calibrated averaging of the top-3 candidates by CV accuracy
+(\texttt{mech\_topk\_cv}), majority voting of those top-3 CV candidates
+(\texttt{mech\_topk\_vote}), an OOF-accuracy-maximizing stacker via
+300 local Dirichlet steps initialized at Stack-Cal weights
+(\texttt{mech\_accstack}), a multinomial-logistic meta-learner stacker on
+tempered log-probabilities, run on fresh seeds 80--99 (\texttt{logit\_stack}; $C\in\{0.01,0.1,1\}$ by 3-fold CV), and shrunk weights $0.8\,w+0.2/M$
+(\texttt{mech\_shrinkw}). On fresh synthetic seeds, baseline controls add CV-tuned GLC
+choosing $C_{\rm reg}\in\{0.3,1,3,10\}\times C_{\rm default}$ by clean
+OOF accuracy (\texttt{glc\_tuned}), an oracle-$C$ GLC upper bound taking the best test accuracy over the same $C_{\rm reg}$ grid in each run (\texttt{glc\_oracleC}), five-bootstrap bagged GLC resampling the
+entire adaptation pool including verified rows (\texttt{glc\_bag}, resampled $V{+}U$) alongside proper $U$-only bagging keeping $S$ and $V$ fixed (\texttt{glc\_bag2}), raw and calibrated uniform averages
+of $\{\text{GLC},\text{small-loss},\text{co-teaching}\}$
+(\texttt{unif3\_raw}, \texttt{unif3\_cal}), Stack-Cal replacing default
+GLC with \texttt{glc\_bag} (\texttt{stack\_cal\_glcbag}), Stack-Cal
+with \texttt{glc\_bag} plus all three extra-$C_{\rm reg}$ GLC fits
+added to the library (\texttt{stack\_cal\_plus}), and a Generalized Cross Entropy baseline ($q=0.7$, linear softmax on the same features and $L_2$ scale)~\cite{zhang2018gce}; on BFCL and MetaTool, \texttt{unif\_top3cv\_cal} averages the
+top-3-CV calibrated candidates. The top-3 ablation (\texttt{abl\_top3})
+selects the three largest-weight members from the full Stack-Cal fit and
+refits per-candidate temperatures and weights on that three-member
+subset. Figure~\ref{fig:pipeline} summarizes the calibrated stacking
+workflow.
+
+Further synthetic baselines on seeds 80--99 use the same features,
+$L_2$ scale $C_{\rm reg}$, folds, and Stack-Cal temperatures. The
+$M$-parameter log-linear pool predicts
+$\propto\exp(\sum_m a_m\log\tilde p_m)$ with $a_m\ge0$ fitted by
+L-BFGS-B on the clean out-of-fold NLL. The multinomial-logistic stacker
+takes all candidates' tempered log-probabilities as features, with
+$C\in\{0.01,0.1,1\}$ or the wider grid $\{10^{-4},\dots,1\}$ chosen by
+3-fold CV. GCE is trained on seed rows plus all adaptation rows, using
+verified labels where available and feedback labels otherwise, over the
+grid $q\in\{0.3,0.5,0.7,0.9\}$ and $C$-multiplier $\in\{0.3,1,3\}$;
+$(q,C)$ is chosen either on test accuracy (an optimistic reference) or
+by accuracy or NLL on the Stack-Cal clean out-of-fold pool, where each
+fold's GCE is trained without that fold's items. The GCE-extended
+libraries add the default GCE or all 12 grid fits as candidates, with
+out-of-fold predictions produced in the same folds. L2RW~\cite{ren2018l2rw}
+runs 500 full-batch gradient steps (learning rate 1, $L_2$ weight
+$1/(C_{\rm reg}n)$) from zero. At each step every unverified row gets
+weight $\max(0,\langle g_i, \bar g_{\rm clean}\rangle)$, normalized to
+sum 1, where $g_i$ is the gradient of its feedback-label loss and
+$\bar g_{\rm clean}$ that of the mean loss on seed plus verified rows
+(the trusted set). A uniform-weight run of the same optimizer
+(\texttt{l2rw\_uniform}) checks the optimizer. We did not tune L2RW's
+step size or schedule, so it may be under-tuned. The blind
+uniform comparator averages all library candidates with Stack-Cal
+temperatures (\texttt{unif\_all\_cal}) or untempered
+(\texttt{unif\_all\_raw}).
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[
+  box/.style={draw, rounded corners=2pt, align=center, font=\scriptsize, inner sep=3pt, fill=blue!4, minimum height=1.0cm},
+  arrow/.style={-{Stealth[length=2mm]}, thick}
+]
+\node[box, text width=2.45cm] (data) {Clean seed $S$ +\\Pool $P=V\cup U$\\(feedback $\tilde y, z, c$)};
+\node[box, right=0.32cm of data, text width=2.9cm] (cv) {$F$-fold clean CV on $S\cup V$\\Fit $M$ candidates $\{p_{ij}\}$\\(using $U$ and $V_{\rm train}$)};
+\node[box, right=0.32cm of cv, text width=3.1cm] (cal) {OOF calibration \& mixing\\Fit $T_j$ (NLL on $S\cup V$),\\fit $w_j$ on $g_{T_j}(p_{ij})$};
+\node[box, right=0.32cm of cal, text width=3.75cm] (pred) {Full-data refit $\{p_j^{\rm full}\}$\\$\arg\max_a \sum_j w_j g_{T_j}(p_j^{\rm full})(a)$\\(or LTT holdout gate)};
+\draw[arrow] (data) -- (cv);
+\draw[arrow] (cv) -- (cal);
+\draw[arrow] (cal) -- (pred);
+\end{tikzpicture}
+\caption{Overview of \texttt{VMS-Stack-Cal}. Only verified labels in $S\cup V$ enter temperature calibration and convex mixture-weight fitting on out-of-fold predictions; deployment applies the learned $(T_j, w_j)$ to full-data candidate fits (with an optional holdout LTT gate for frozen predictors).}\label{fig:pipeline}
+\end{figure}
+
+\paragraph{Accuracy-based selection}
+Let $\widehat A_{jf}$ denote accuracy of candidate $j$ on fold $f$ and
+choose $\hat j$ by mean fold accuracy, breaking ties in favour of
+candidate $0$ (verified-only) when present. This is VMS-max.
+For VMS-1SE use $d_f=\widehat A_{\hat j f}-\widehat A_{0 f}$ and
+$s_{\hat j}=\operatorname{sd}(d_f)/\sqrt K$. Select $\hat j$ only if
+$\overline d>s_{\hat j}$, and otherwise select $0$. VMS-lite uses the
+maximum-accuracy criterion on the eight base rules at full weight,
+omitting shrinkage, GLC and pretrain--finetune. The final fit uses
+all training data available to the selected rule. VMS-SFT is lookup
+selection over archived full fits, using the archived same-seed SFT
+arm's test accuracy for the selected rule.
+
+\paragraph{Learning to reweight.}
+The synthetic L2RW implementation uses full-batch gradient descent from
+zero. Each unverified item's weight is the positive part of its loss
+gradient's inner product with the mean clean gradient. Positive
+weights are normalized to sum to one. The update sums mean clean loss,
+weighted unverified loss and an L2 penalty with coefficient $1/(Cn)$.
+The original control takes 500 updates of size one. The confirmation
+protocol retains 500 updates and selects the step size from
+$\{0.3,1,3\}$ by pooled clean five-fold log-loss before full refitting.

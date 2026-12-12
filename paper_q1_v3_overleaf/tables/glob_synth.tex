@@ -1,0 +1,25 @@
+\begin{table}[!htbp]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{2.5pt}
+\caption{Temperature fitting on synthetic seeds 80--99. Regret is the mean / worst-cell gap to the retrospective selector. Contrasts are Stack-Cal minus the listed method with paired seed-cluster bootstrap intervals. The main paper reports the other baselines from this seed block.}\label{tab:glob_synth}
+\begin{tabular}{lrrrr}
+\toprule
+Method & K4 Regret & K4 Contrast & K16 Regret & K16 Contrast \\
+\midrule
+Verified-only & 8.74 / 21.95 & \textemdash & 19.42 / 34.25 & \textemdash \\
+VMS-max & 1.38 / 2.61 & \textemdash & 1.20 / 1.93 & \textemdash \\
+\textbf{VMS-Stack-Cal} (per-cand.\ $T$, 41 pts, 2,000 EG) & 0.57 / 1.14 & \textemdash & 0.33 / 0.86 & \textemdash \\
+\midrule
+\multicolumn{5}{l}{\emph{Temperature parameter sharing, grid, steps, and objective}} \\
+\texttt{g\_T11\_eg500} (global $T$, 11 pts, 500 EG) & 0.61 / 1.12 & $+0.04\;[0.00, 0.07]$ & 0.24 / 0.81 & $-0.09\;[-0.11, -0.06]$ \\
+\texttt{g\_T41\_eg500} (global $T$, 41 pts, 500 EG) & 0.59 / 1.17 & $+0.02\;[-0.01, 0.05]$ & 0.23 / 0.77 & $-0.09\;[-0.12, -0.06]$ \\
+\texttt{g\_T11\_eg2000} (global $T$, 11 pts, 2,000 EG) & 0.61 / 1.16 & $+0.04\;[0.00, 0.07]$ & 0.25 / 0.80 & $-0.08\;[-0.10, -0.05]$ \\
+\texttt{g\_T41\_eg2000} (global $T$, 41 pts, 2,000 EG) & 0.61 / 1.25 & $+0.03\;[0.00, 0.07]$ & 0.25 / 0.80 & $-0.08\;[-0.11, -0.05]$ \\
+\texttt{g\_T11\_refit2000} (global $T$, 11 pts, refit 2,000) & 0.61 / 1.16 & $+0.03\;[0.00, 0.07]$ & 0.25 / 0.80 & $-0.07\;[-0.10, -0.05]$ \\
+\texttt{g\_indiv} (global $T$, pooled indiv.\ NLL) & 0.63 / 1.55 & $+0.06\;[0.00, 0.11]$ & 0.23 / 0.77 & $-0.10\;[-0.14, -0.05]$ \\
+\texttt{pc\_T11} (per-cand.\ $T$, 11 pts, 2,000 EG) & 0.60 / 1.05 & $+0.03\;[0.00, 0.05]$ & 0.32 / 0.80 & $0.00\;[-0.03, 0.03]$ \\
+\texttt{pc\_mixnll} (per-cand.\ $T$, mixture NLL) & 0.73 / 1.41 & $+0.15\;[0.10, 0.21]$ & 0.30 / 0.87 & $-0.02\;[-0.06, 0.02]$ \\
+\bottomrule
+\end{tabular}
+\end{table}

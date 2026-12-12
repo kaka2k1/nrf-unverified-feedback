@@ -1,0 +1,10 @@
+== lttnull_k4 240 stack-VO mean pts 0.2 by rho {0.02: 0.43, 0.05: 0.31, 0.1: -0.08, 0.25: 0.14}
+0.2 pass 0.0 FS full 0.0 FS tested 0.0 tested stack<VO overall 0.383 n 240
+0.3 pass 0.0042 FS full 0.0042 FS tested 0.0 tested stack<VO overall 0.358 n 240
+0.5 pass 0.0208 FS full 0.0125 FS tested 0.0042 tested stack<VO overall 0.433 n 240
+== lttnull_k16 240 stack-VO mean pts 1.07 by rho {0.02: 1.26, 0.05: 1.42, 0.1: 1.01, 0.25: 0.59}
+0.2 pass 0.0208 FS full 0.0 FS tested 0.0 tested stack<VO overall 0.2 n 240
+0.3 pass 0.025 FS full 0.0042 FS tested 0.0 tested stack<VO overall 0.246 n 240
+0.5 pass 0.0667 FS full 0.0083 FS tested 0.0083 tested stack<VO overall 0.438 n 240
+
+[exited with code 0]

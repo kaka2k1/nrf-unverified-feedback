@@ -1,0 +1,33 @@
+\begin{table}[!htbp]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{2.5pt}
+\caption{Exploratory seed block. Mean / worst-cell regret in accuracy points versus the best fixed candidate on each seed's test set, including shrinkage variants. Parentheses give the unverified weight multiplier. Dashes indicate an unavailable method.}\label{tab:vms4_regret}
+\begin{tabular}{lrrrr}
+\toprule
+Method & Synthetic 4 & Synthetic 16 & BFCL & MetaTool \\
+\midrule
+Verified-only & 8.27 / 20.54 & 19.97 / 35.83 & 1.52 / 2.42 & 1.27 / 2.02 \\
+Naive & 7.71 / 15.24 & 4.48 / 10.34 & 2.07 / 2.57 & 1.38 / 2.30 \\
+Verifier-corrected & 6.02 / 11.67 & 3.07 / 5.65 & 1.46 / 1.62 & 1.12 / 1.70 \\
+Source prior & 2.91 / 6.48 & 2.40 / 10.20 & 1.36 / 1.57 & 1.02 / 1.80 \\
+Ctx-EB & 2.60 / 6.25 & 2.33 / 9.42 & 1.38 / 1.52 & 0.99 / 1.75 \\
+CA-EB & 3.66 / 8.68 & 6.20 / 17.21 & 1.78 / 2.02 & 1.17 / 1.92 \\
+Small-loss & 2.16 / 3.62 & 1.46 / 2.89 & 1.77 / 1.82 & 1.08 / 1.97 \\
+Co-teaching-style & 2.51 / 5.98 & 2.06 / 6.26 & 2.04 / 2.22 & 1.15 / 2.15 \\
+Ctx-EB (0.25) & 2.56 / 4.79 & 5.71 / 14.18 & 0.84 / 1.03 & 1.04 / 1.88 \\
+Ctx-EB (0.5) & 1.95 / 4.45 & 3.09 / 10.24 & 0.88 / 1.25 & 0.91 / 1.67 \\
+Naive (0.25) & 5.02 / 12.52 & 4.62 / 11.40 & 1.25 / 1.90 & 1.12 / 1.95 \\
+Naive (0.5) & 5.57 / 12.72 & 3.23 / 8.65 & 1.52 / 2.20 & 1.15 / 1.98 \\
+Source prior (0.25) & 2.73 / 4.81 & 6.04 / 16.24 & 0.77 / 0.93 & 1.06 / 1.77 \\
+Source prior (0.5) & 2.16 / 4.11 & 3.33 / 12.20 & 0.98 / 1.15 & 0.99 / 1.62 \\
+GLC & 0.96 / 2.41 & 0.95 / 3.16 & \textemdash & \textemdash \\
+Pretrain--finetune & 2.42 / 4.40 & 2.30 / 4.49 & \textemdash & \textemdash \\
+VMS-1SE & 1.49 / 2.75 & 1.18 / 2.37 & 1.16 / 1.67 & 1.07 / 1.85 \\
+VMS-max & 1.42 / 2.37 & 1.18 / 2.37 & 1.13 / 1.45 & 1.00 / 1.73 \\
+VMS-lite & 1.80 / 3.50 & 1.38 / 3.15 & 1.29 / 1.50 & 1.06 / 1.82 \\
+VMS-Stack & 1.31 / 2.62 & 0.78 / 1.57 & 1.89 / 1.95 & 0.83 / 1.33 \\
+VMS-Stack-Cal & 0.64 / 1.22 & 0.34 / 0.90 & 1.15 / 1.23 & 0.86 / 1.48 \\
+\bottomrule
+\end{tabular}
+\end{table}

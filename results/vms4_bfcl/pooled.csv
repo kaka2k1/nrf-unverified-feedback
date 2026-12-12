@@ -1,0 +1,5 @@
+testbed,rule,ref,cells,seeds,delta,lo,hi,noninferior_1pt,cells_higher
+results/vms4_bfcl,vms_1se,verified_only,4,20,0.36249999999999966,0.008333333333333364,0.7749999999999997,True,3
+results/vms4_bfcl,vms_max,verified_only,4,20,0.3875,-0.054166666666666544,0.8125,True,2
+results/vms4_bfcl,vms_stack,verified_only,4,20,-0.3666666666666662,-0.8208333333333329,0.05843750000000198,True,2
+results/vms4_bfcl,vms_stack_cal,verified_only,4,20,0.3708333333333337,-0.06666666666666654,0.8166666666666667,True,2

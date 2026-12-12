@@ -1,0 +1,353 @@
+\section{Fixed-rule results and verification curves}
+The tables in this section use the archived matched fixed-rule seed blocks.
+The clean-feedback filter is a privileged diagnostic that drops
+disagreements using reference labels.
+Figure~\ref{fig:value_map} and Table~\ref{tab:fixed_map} map
+same-budget effects. Synthetic gains from verifier-corrected and
+small-loss are largest at sparse verification when averaged across
+settings. The average verifier-corrected gain turns negative on the
+four-action grid at $\rho=.25$. The 16-action grid gives more scope
+to improve on verified-only. In a separate source intervention,
+increasing the Qwen3-8B share lowers pool error on BFCL and MetaTool,
+with small changes in verifier-corrected gains (Table~\ref{tab:sources}).
+
+\input{figures/value_map}
+\input{tables/fixed_map}
+\input{tables/fixed_v2_synth_k4}
+\input{tables/fixed_v2_synth_k16}
+\input{tables/fixed_v2_bfcl}
+\input{tables/fixed_v2_metatool}
+\input{tables/curve_v2_synth_k4}
+\input{tables/curve_v2_synth_k16}
+\input{tables/curve_v2_bfcl}
+\input{tables/curve_v2_metatool}
+\input{tables/pooled}
+\input{tables/sources}
+\clearpage
+
+\section{Descriptive exchange-rate examples}
+When $\Pi_0(\rho)$ is strictly increasing, the verification exchange
+rate $R_j=\rho_{\rm eq}/\rho$ ($\rho>0$) satisfies
+$\Pi_0(\rho_{\rm eq})=\Pi_j(\rho)$, representing the ratio of
+equivalent verification counts under a fixed pool; near flat segments or
+for out-of-range accuracies, $\rho_{\rm eq}$ can be noisy or
+unidentified. The Ctx-EB examples in Table~\ref{tab:exchange_examples} express
+accuracy comparisons in equivalent verified-label budgets for one
+feature set (closed-form categorical MSE derivations for symmetric
+channels are omitted here).
+With 16 actions and 40\% context noise, the point estimate
+decreases from $8.53$ at $\rho=.02$ to $2.30$ at $\rho=.25$. In the
+four-action task the estimates are smaller and nonmonotone over the
+measured budgets. On BFCL the estimate falls from $7.50$ to $1.10$,
+with the pointwise interval including one at the larger budget. On
+MetaTool, the nearly flat verified-only curve often leaves the upper
+interval endpoint beyond the observed grid.
+\input{tables/exchange_examples}
+
+\section{Earlier selection seed blocks}
+The matched selection seed block compares VMS-1SE and VMS-max with their fixed candidates.
+VMS-1SE improves over verified-only by \VmsFourGain{} and \VmsSixteenGain{} points on
+the synthetic grids, with higher mean regret than GLC on both
+grids. Fixed shrinkage rules also have lower mean regret on the
+two annotated tasks. Table~\ref{tab:vms_budget} shows realized
+verification counts, individual losses and fallbacks. The
+matched selection sign-flip archive used 20,000 Monte Carlo draws when more
+than 16 paired differences were nonzero and omitted the finite-draw
+correction. Stored zeros and adjusted results are retained with
+that caveat.
+
+\input{tables/vms_summary}
+\input{tables/vms_budget}
+\input{tables/arms_vms2_k4}
+\input{tables/arms_vms2_k16}
+\input{tables/arms_vms2_bfcl}
+\input{tables/arms_vms2_metatool}
+\input{tables/real_vms_intervals}
+\clearpage
+
+\section{Stacking development and replication}
+In the uncalibrated stacking development seed block, VMS-Stack has lower mean regret than GLC on the
+16-action grid (0.78 vs.\ 0.95 points) and the lowest mean regret
+on MetaTool (0.83 points). GLC leads VMS-Stack on the four-action
+grid (0.96 vs.\ 1.31). VMS-lite incurs higher synthetic regret than
+VMS-max on both grids. Pretrain--finetune reaches 2.42 and 2.30 points
+of mean regret on the synthetic grids (Table~\ref{tab:vms3_regret}).
+
+On BFCL, uncalibrated stacking trails verified-only by 0.37 points
+in both the uncalibrated development and exploratory calibrated-stacking archives, with one Holm loss.
+In the development BFCL weight logs, small-loss and co-teaching-style
+are the highest-weight rules in 55 and 25 of 80 seed--budget blocks,
+respectively. We then introduced temperature scaling to place
+the candidate probabilities on comparable confidence scales before
+stacking by log-loss. On the same exploratory BFCL seeds, the
+calibrated stack has higher pooled accuracy and lower worst-cell
+regret than uncalibrated stacking (1.23 vs.\ 1.95 points).
+Source prior with multiplier $0.25$ reaches 0.93 worst-cell regret.
+Uncalibrated stacking retains the lower mean and worst-cell regret on
+exploratory MetaTool (Table~\ref{tab:vms4_regret}).
+
+We wrote the \StackPrereg{} immediately after seeing the exploratory
+results and before running the replication. The associated SHA-256
+manifest covers the five core experiment and analysis scripts listed in
+Table~\ref{tab:provenance}. The replication uses synthetic
+seed IDs 40--59 with the same generator and annotated-task IDs
+20--39 with the same item pools. BFCL seed IDs 20--39 recur from the
+matched linear budget map. Table~\ref{tab:vms5_cells}
+gives additional descriptive cellwise comparisons from the
+replication. The retrospective best-fixed arm uses the highest
+full-weight feedback rule test mean within each cell. The H4
+regret comparison includes the shrinkage candidates as fixed rules
+and uses a best-candidate reference for each seed.
+
+\input{tables/vms3_regret}
+\input{tables/vms4_regret}
+\input{tables/vms5_cells}
+\clearpage
+
+\section{Calibration, stacking ablations, and lexical noise}
+The synthetic ablations (seeds 60--79, three learners) compare uniform
+mixing of individually scaled candidates, one global temperature,
+exclusion of GLC, the eight base rules alone, refitting on the three
+largest-weight members, a nine-point temperature grid, 200 instead of
+2,000 weight updates, and the CV-selected single rule.
+Table~\ref{tab:abl_pooled} reports the pooled seed-cluster bootstrap
+intervals for \texttt{VMS-Stack-Cal}, \texttt{VMS-Stack}, and
+\texttt{VMS-max} versus verified-only and GLC across the ablation and
+lexical seed blocks, confirming 1-point noninferiority against
+verified-only on all four testbeds for these three reported rules.
+Table~\ref{tab:abl_kfold} reports clean-pool fold-count sensitivity
+($F\in\{3,5,10\}$) on the 10-seed \texttt{bge\_small} subset (seeds
+60--69, 16 cells, $K=4$): Stack-Cal regret varies little ($1.01, 0.95,
+0.99$ points), while GLC achieves $0.71$ on this subset. On these
+10 seeds, \texttt{VMS-Stack-Cal} minus GLC averages $-0.24$ points,
+whereas across all 20 ablation seeds (60--79) the \texttt{bge\_small}
+slice averages $+0.02\;[-0.30, 0.28]$ (implying $+0.29$ on seeds
+70--79), illustrating seed-to-seed heterogeneity on the order of the
+effect size. Table~\ref{tab:abl_breakdown_ci} provides unadjusted pointwise 95\%
+seed-cluster bootstrap intervals ($B=4{,}000$; descriptive, not
+multiplicity-adjusted) for every learner and
+noise slice of \texttt{VMS-Stack-Cal $-$ GLC}, \texttt{Stack-Cal $-$ Global $T$}, and \texttt{No-GLC $-$ GLC}.
+
+Figure~\ref{fig:temp_hist} and Table~\ref{tab:temp_summary} summarize
+every learned per-candidate temperature logged in the ablation and
+lexical seed blocks (16 candidate temperatures per run, 99.1\%--99.9\%
+below one), together with median global temperatures ($0.40$ at $K=4$,
+$0.25$ at standard $K=16$, $0.40$ at lexical $K=4$, and $0.40$ [$0.398$]
+at lexical $K=16$) and the most frequent top-weight calibrated members.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.95\linewidth]{figures/temp_hist.pdf}
+\caption{Distribution of all learned per-candidate temperatures $T_j$
+from \texttt{vms\_stack\_cal} runs across the four ablation and lexical
+seed blocks (seeds 60--79; 16 candidate temperatures per run). Nearly all
+temperatures fall strictly below $T=1$, sharpening underconfident
+logistic regression probabilities.}\label{fig:temp_hist}
+\end{figure}
+
+The lexical condition draws a seeded difficulty from
+$\operatorname{Beta}(0.5,2)$ for each word. The corruption probability
+is the nominal noise rate times the mean difficulty in the query
+divided by the Beta mean, capped at 0.95. When corruption occurs, the replacement
+is determined by the hardest word and the reference label. The noise
+depends on the query wording, so the transition probabilities can vary
+within a reference class. Across 24 cells each, Stack-Cal gains
+\LexFourGLC{} ($K=4$) and \LexSixteenGLC{} ($K=16$) points over GLC,
+concentrated at 40\% lexical noise ($+0.59$ and $+0.57$ points vs.\
+$+0.01$ and $+0.21$ at 20\% lexical noise; Table~\ref{tab:abl_pooled}
+and the main-paper breakdown table).
+
+\input{tables/abl_pooled}
+\input{tables/abl_breakdown_ci}
+\input{tables/abl_kfold}
+\input{tables/temp_summary}
+\clearpage
+
+\section{Ablation comparators, global-temperature disentangling, and fresh-seed baselines}
+Table~\ref{tab:glob_real} compares calibrated mixing rules on real
+tool-selection tasks. Table~\ref{tab:glob_synth} isolates temperature
+sharing, grid resolution and optimization on the synthetic benchmarks.
+The main paper gives the robust-loss and reweighting comparisons for
+the same seed block. Tables~\ref{tab:mech_breakdown_ci}
+and~\ref{tab:glob_breakdown_ci} give the unadjusted learner and noise
+slices. Positive primary differences favor Stack-Cal. Auxiliary rows
+name both methods in subtraction order.
+
+\input{tables/glob_real}
+\input{tables/glob_synth}
+\input{tables/mech_breakdown_ci}
+\input{tables/glob_breakdown_ci}
+\clearpage
+
+\section{Secondary fine-tuning studies (SFT and DPO)}
+Table~\ref{tab:sft} reports the archived QLoRA SFT grid descriptively.
+No contrast survives the original 48-comparison Holm family.
+With ten paired blocks per cell, the smallest possible two-sided exact
+sign-flip $p$ is $2/2^{10}$, above the first Holm threshold of
+$0.05/48$. Hardware and optimization differ across budgets and some
+blocks are reused from earlier runs. The 4B setting has a separate
+seed block. The verified-only SFT anchor at $\rho=0$ uses 150 updates on the
+clean seed set (Table~\ref{tab:anchor}), whereas the seed-only scorer uses
+the same data for 60 updates; differing optimization budgets preclude an
+exchange-rate interpretation.
+
+\paragraph{VMS-SFT}
+VMS-SFT uses three-fold clean validation with Qwen3-0.6B and Qwen3-1.7B
+for lookup selection over archived full fits across all eight cells and
+their four-candidate menu. Each selected arm's test accuracy comes from
+the same-seed archived SFT fit.
+At Qwen3-0.6B (Table~\ref{tab:sft_vms}), VMS-1SE returns verified-only in
+62 of 80 seed--cell blocks (77.5\%). Cell differences against
+verified-only range from $-0.26$ to $+0.12$ points, with equally weighted
+pooled difference \SftPooledOneSE{} points for VMS-1SE and
+\SftPooledMax{} for VMS-max (95\% percentile intervals from a
+seed-cluster bootstrap over the eight 0.6B cells). Both lower bounds exceed a
+descriptive one-point noninferiority margin chosen after the cellwise
+results were available and before estimating the pooled interval for
+VMS-1SE. Against CA-EB (the highest fixed feedback arm in every 0.6B
+cell), VMS-1SE averages $+1.06$ points with three adjusted wins in the
+eight-cell 0.6B Holm family ($p_{\rm H}=.016, .047, .016$; two wins at
+$p_{\rm H}=.031$ and source $\rho=.02$ at $p_{\rm H}=.102$ in the
+combined 16-cell archive), and zero
+losses (largest observed loss 1.10 points at context $\rho=.25$,
+$p_{\rm H}=.375$). Verified-only and VMS-1SE have similar mean regret on
+0.6B ($0.81$ and $0.82$ points vs.\ $1.87$ for CA-EB;
+Table~\ref{tab:sft_regret}).
+
+For Qwen3-1.7B (Table~\ref{tab:sft_vms_17}), VMS-1SE likewise returns
+verified-only in 60 of 80 blocks (75.0\%), averages $+0.12$ points over
+verified-only (minimum $-0.22$, zero Holm wins/losses in the combined
+16-cell family) and $+1.32$ over the strongest fixed feedback arm per
+cell (zero Holm wins/losses; smallest $p_{\rm H}=.055$ at context
+$\rho=.05$), and attains the lowest mean regret ($0.64$ points, worst
+cell $1.08$, vs.\ $0.77$ for verified-only, $2.07$ Ctx-EB, $2.53$
+CA-EB, and $3.14$ source prior; Table~\ref{tab:sft_regret}). Its pooled
+difference versus verified-only
+is \SftSeventeenPooledOneSE{} points for VMS-1SE and
+\SftSeventeenPooledMax{} for VMS-max.
+
+\input{tables/sft}
+\input{tables/anchor}
+\input{tables/sft_vms}
+\input{tables/sft_vms_17}
+\input{tables/sft_regret}
+
+\paragraph{Revised hard-negative DPO}
+The revised protocol forms a pair for every retained item, preferring
+the arm's chosen label over the highest-scoring distinct alternative
+under the seed model, with an RPO-style negative log-likelihood on the
+chosen completion~\cite{pang2024rpo} ($\alpha=1$, learning rate
+$5\times10^{-5}$, $\beta=0.1$). Ten-seed comparisons test fixed rules at
+$\rho=.05$ and $.25$ under context noise (Table~\ref{tab:dpo_v3}).
+No feedback rule significantly improves on verified-only: naive trails
+by 9.22 and 12.90 points at $\rho=.05$ and $.25$, and source prior
+trails by 5.86 and 7.90 points, with both losses surviving Holm
+adjustment at $\rho=.25$ ($p_{\rm H}=.023$ and $.012$). Ctx-EB trails by
+2.80 and 1.92 points, small-loss stays within a point of verified-only,
+and Ctx-EB plus small-loss leads by 1.94 points at $\rho=.05$ (no
+adjusted differences). At $\rho=.25$, verified-only beats the seed-only
+scorer by 3.66 points ($p_{\rm H}=.020$). At matched model size, noise,
+and budgets, verified-only accuracy is 81.92\% and 85.58\% for DPO
+versus 88.70\% and 93.00\% for archived SFT (a descriptive comparison
+across separate training recipes).
+
+\input{tables/dpo_v3}
+\clearpage
+
+\section{Holdout experiment protocol and results}
+The synthetic drivers use a one-sided exact test on discordant holdout
+pairs. VMS-LTT tests the alternatives with Bonferroni at
+$\alpha/(M-1)$. Stack-LTT first fits the stack using inner folds on the
+training side of the split, then tests the single stack at level
+$\alpha$. The drivers score full-data fits on the test set after
+selection. Their TF-IDF features are constructed before the outer
+holdout split, and the synthetic holdout and test domain compositions
+differ. The guarantees apply only to frozen holdout-tested predictors
+with representative independent sampling and features fixed without the
+holdout.
+
+Table~\ref{tab:ltt_results} summarizes both the earlier $h=0.3$ refit runs and the
+holdout-fraction study ($h\in\{0.2,0.3,0.5\}$, $\alpha=0.1$) and
+uninformative-feedback diagnostics (\texttt{uninformative:1.0}). Proposition~1 of
+the main paper covers only the frozen holdout-tested predictors
+(\texttt{ltt\_tested}), \emph{not} the deployed full-data refits
+(\texttt{ltt\_full}), which lack a finite-sample guarantee. Across $h\in\{0.2,0.3,0.5\}$ on seeds 60--79,
+full-data refit regret falls from $5.56/10.30$ ($h=0.2$) and
+$4.39/10.11$ ($h=0.3$) to $1.59/3.56$ ($h=0.5$) at $K=4$, and from
+$2.96/10.15$ and $0.86/4.26$ to $0.40/1.37$ at $K=16$, whereas
+\texttt{ltt\_tested} incurs higher regret ($4.64/8.00$ and $3.45/6.22$
+even at $h=0.5$) from splitting clean training items; false switches
+stay $\le 0.52\%$ (full) and $\le 0.21\%$ (tested). Under uninformative
+feedback (seeds 80--99, 240 runs per grid), $K=4$ is near-null (Stack-Cal
+minus VO $=+0.20\;[0.02, 0.38]$ points; $+0.43, +0.31, -0.08, +0.14$ across
+$\rho=0.02, 0.05, 0.10, 0.25$) while $K=16$ remains strictly non-null ($+1.07\;[0.83, 1.30]$
+points; $+1.26, +1.42, +1.01, +0.59$ across $\rho$) because candidates
+still exploit adaptation-pool and verified features. Pass rates ($0.00\%$--$2.08\%$ at $K=4$,
+$2.08\%$--$6.67\%$ at $K=16$; false switches $\le 1.25\%$) therefore measure power and behavior under small or non-feedback gains rather than $\alpha$-control; the exact placebo LTT null (randomly swapped correctness pairs, $K=4$, $h=0.3$) passes in $11/240=4.58\%$ (seed-cluster CI $[2.08, 7.92]$) of context:0.4 runs and $0/240$ (power-limited) uninformative runs, below $\alpha=0.1$. Moreover, under uninformative feedback GLC drops below VO ($-0.55\;[-1.07, -0.09]$ at $K=4$, $-1.42\;[-1.84, -0.96]$ at $K=16$), so Stack-Cal outperforms GLC by $+0.75\;[0.33, 1.23]$ ($K=4$) and $+2.49\;[2.13, 2.84]$ ($K=16$) and outperforms \texttt{unif3\_cal} by $+1.26\;[0.78, 1.82]$ and $+2.73\;[2.12, 3.27]$.
+VMS-LTT (seeds 20--39, $h=0.3$) achieves zero Holm losses versus
+verified-only (minimum cell difference $-0.02$ at $K=4$, $+0.97$ at
+$K=16$), but falls back to verified-only in 81.5\% of $K=4$ runs
+($+1.83$ vs.\ VO, $-5.62$ vs.\ best fixed, regret $6.43/11.62$) and
+20.4\% of $K=16$ runs ($+15.11$ vs.\ VO, $-4.05$ vs.\ best fixed, regret
+$4.86/10.89$).
+
+\input{tables/ltt_results}
+
+\section{Original DPO protocol artefact}
+The original DPO run counts pairs only when the accepted label
+disagrees with the seed scorer. Verified-only fits therefore had
+\DpoPairRange{} pairs, with a fixed update budget and no chosen-label
+likelihood term. Across the 60 original method--seed--budget records,
+the Spearman correlation between pair count and accuracy is
+$\DpoCorrelation$. Pair counts are confounded with method and budget,
+and the observations reuse seeds. The association is a descriptive
+diagnostic. It does not establish a causal mechanism. There is no
+matched seed-only reference in the original DPO file. The comparison
+to a historical SFT seed scorer motivated revising the protocol and
+does not identify an effect of feedback quality.
+
+\input{tables/dpo_old}
+
+\section{Secondary synthetic studies}
+The active-verification study found that prioritizing suspicious labels for verification shifted
+the calibration sample toward lower-quality feedback and reduced
+downstream accuracy in some synthetic settings (Table~\ref{tab:active}).
+The two stratified allocations gave similar accuracy to random
+verification. The multi-round online refresh study refreshed a linear scorer after each of four synthetic
+feedback batches on a fixed task (Table~\ref{tab:online}). Its results
+describe repeated fitting on that generator.
+
+\input{tables/active}
+\input{tables/online}
+
+\section{Data and script provenance}
+Table~\ref{tab:provenance} maps every table, figure, and inline contrast
+family in the main paper and supplement to its source result files and
+generating scripts. The main and supplementary numerical tables are
+verified against archived seed records and bootstrap outputs ($B=4{,}000$
+seed-cluster draws). The main-paper Holm-families table lists the exact
+multiplicity family for every adjusted $p$-value and win/loss count in
+both documents, distinguishing the combined 16-cell 0.6B+1.7B archive
+(used as the primary SFT family in the main paper) from the separate
+eight-cell 0.6B SFT family. Selections at the one-standard-error cutoff
+can depend on floating-point rounding. The retrospective contrasts
+report exploratory comparisons.
+
+\input{tables/provenance}
+
+\section{Self-registered replication plan}
+\label{app:prereg}
+Before running the held-out-seed repeat, we
+recorded the candidate library, temperature grid, stacking procedure,
+and four hypotheses (H1--H4) immediately after inspecting the
+exploratory calibrated-stacking grids (seeds 20--39
+synthetic and 0--19 real, where Stack-Cal minus GLC was
+$+0.32\;[0.09, 0.54]$ at $K=4$ and $+0.61\;[0.43, 0.81]$ at $K=16$).
+The SHA-256 manifest recorded in Table~\ref{tab:provenance} hashes the five core
+experiment and analysis files; the synthetic generators, remaining rule
+implementations, and LLM annotations lie outside the manifest. The held-out-seed runs evaluate
+synthetic seeds 40--59 across all three learners and BFCL/MetaTool
+seeds 20--39 across the same four verification budgets, testing H1--H2
+(95\% lower bound $>0$ vs.\ GLC on $K=4,16$), H3 (95\% lower bound $>-1$
+vs.\ verified-only on all four testbeds), and H4 (descriptive lowest mean
+regret vs.\ all fixed rules on $K=4,16$).

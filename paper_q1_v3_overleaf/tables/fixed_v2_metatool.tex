@@ -1,0 +1,26 @@
+\begin{table}[!htbp]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{2.5pt}
+\caption{MetaTool. All archived fixed methods, mean test accuracy in percent. Cells are averaged over learners and noise settings where applicable.}\label{tab:fixed_v2_metatool}
+\begin{tabular}{lrrrr}
+\toprule
+Method & .02 & .05 & .10 & .25 \\
+\midrule
+Verified-only & 41.84 & 41.84 & 42.05 & 42.33 \\
+Verifier-corrected & 41.98 & 42.16 & 42.01 & 42.32 \\
+Naive & 42.13 & 42.13 & 42.13 & 42.13 \\
+Source prior & 42.11 & 42.33 & 42.46 & 42.60 \\
+Ctx-EB & 42.24 & 42.28 & 42.39 & 42.51 \\
+CA-EB & 42.06 & 42.16 & 42.19 & 42.32 \\
+Small-loss & 42.08 & 42.13 & 42.13 & 42.36 \\
+Co-teaching-style & 42.12 & 42.18 & 42.19 & 42.30 \\
+Confidence filter & 41.77 & 41.96 & 42.06 & 42.31 \\
+Self-training & 41.79 & 41.88 & 42.03 & 42.12 \\
+MACE-style & 42.41 & 42.32 & 42.32 & 42.56 \\
+RGPO-style & 42.23 & 42.22 & 42.51 & 42.48 \\
+Ctx-EB + small-loss & 42.02 & 42.21 & 42.22 & 42.30 \\
+Clean-feedback filter & 42.56 & 42.56 & 42.56 & 42.56 \\
+\bottomrule
+\end{tabular}
+\end{table}

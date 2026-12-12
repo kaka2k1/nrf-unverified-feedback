@@ -1,0 +1,28 @@
+\begin{table}[!htbp]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{2.5pt}
+\caption{Matched VMS grid by verification budget. Corr., GLC and VMS-1SE give mean accuracy changes (points) from verified-only. $m$ is the realized verified count range and $n$ counts seed--setting blocks. Loss and fallback counts apply to VMS-1SE. Dashes indicate GLC was outside the menu.}\label{tab:vms_budget}
+\begin{tabular}{lrrrrrrrr}
+\toprule
+Testbed & $\rho$ & $m$ & $n$ & Corr. & GLC & VMS-1SE & Losses & Fallbacks \\
+\midrule
+Synthetic 4 & 0.02 & 6--18 & 240 & +5.25 & +10.73 & +9.67 & 1 & 6 \\
+Synthetic 4 & 0.05 & 16--44 & 240 & +3.31 & +8.66 & +8.11 & 2 & 3 \\
+Synthetic 4 & 0.1 & 50--79 & 240 & +1.26 & +6.43 & +6.06 & 1 & 5 \\
+Synthetic 4 & 0.25 & 139--182 & 240 & -0.85 & +3.40 & +3.30 & 18 & 8 \\
+Synthetic 16 & 0.02 & 6--20 & 240 & +26.92 & +28.74 & +28.41 & 0 & 0 \\
+Synthetic 16 & 0.05 & 21--46 & 240 & +20.93 & +23.21 & +22.82 & 0 & 0 \\
+Synthetic 16 & 0.1 & 52--87 & 240 & +14.45 & +16.82 & +16.68 & 0 & 0 \\
+Synthetic 16 & 0.25 & 140--187 & 240 & +5.29 & +7.30 & +7.32 & 0 & 0 \\
+BFCL & 0.02 & 7--25 & 20 & +1.02 & \textemdash & +0.75 & 4 & 9 \\
+BFCL & 0.05 & 28--58 & 20 & +0.70 & \textemdash & +0.77 & 2 & 8 \\
+BFCL & 0.1 & 67--112 & 20 & -0.48 & \textemdash & +0.13 & 8 & 6 \\
+BFCL & 0.25 & 195--247 & 20 & -1.00 & \textemdash & -0.20 & 4 & 10 \\
+MetaTool & 0.02 & 7--20 & 60 & +0.33 & \textemdash & +0.22 & 10 & 30 \\
+MetaTool & 0.05 & 22--42 & 60 & +0.15 & \textemdash & +0.44 & 6 & 31 \\
+MetaTool & 0.1 & 42--77 & 60 & +0.03 & \textemdash & +0.14 & 12 & 30 \\
+MetaTool & 0.25 & 125--175 & 60 & +0.09 & \textemdash & 0.00 & 14 & 30 \\
+\bottomrule
+\end{tabular}
+\end{table}

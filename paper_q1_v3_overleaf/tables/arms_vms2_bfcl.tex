@@ -1,0 +1,28 @@
+\begin{table}[!htbp]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{2.5pt}
+\caption{BFCL. Mean change and loss cells compare with verified-only. Regret is the shortfall from the best menu entry on each seed's test set. Accuracy differences are in points. Parentheses give the unverified weight multiplier.}\label{tab:arms_vms2_bfcl}
+\begin{tabular}{lrrrr}
+\toprule
+Method & $\Delta$ & Loss cells & Regret & Worst cell \\
+\midrule
+Verified-only & 0.00 & 0 & 1.52 & 2.42 \\
+Naive & -0.55 & 2 & 2.07 & 2.57 \\
+Verifier-corrected & +0.06 & 2 & 1.46 & 1.62 \\
+Source prior & +0.16 & 2 & 1.36 & 1.57 \\
+Ctx-EB & +0.14 & 2 & 1.38 & 1.52 \\
+CA-EB & -0.26 & 2 & 1.78 & 2.02 \\
+Small-loss & -0.25 & 2 & 1.77 & 1.82 \\
+Co-teaching-style & -0.52 & 2 & 2.04 & 2.22 \\
+Ctx-EB (0.25) & +0.68 & 1 & 0.84 & 1.03 \\
+Ctx-EB (0.5) & +0.65 & 1 & 0.88 & 1.25 \\
+Naive (0.25) & +0.27 & 2 & 1.25 & 1.90 \\
+Naive (0.5) & 0.00 & 2 & 1.52 & 2.20 \\
+Source prior (0.25) & +0.75 & 1 & 0.77 & 0.93 \\
+Source prior (0.5) & +0.54 & 1 & 0.98 & 1.15 \\
+VMS-1SE & +0.36 & 1 & 1.16 & 1.67 \\
+VMS-max & +0.39 & 2 & 1.13 & 1.45 \\
+\bottomrule
+\end{tabular}
+\end{table}

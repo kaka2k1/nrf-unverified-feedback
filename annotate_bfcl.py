@@ -81,7 +81,10 @@ def main():
     ap.add_argument("--device", choices=["cuda", "cpu"], default="cuda")
     ap.add_argument("--limit", type=int, default=0)
     ap.add_argument("--out", default="out")
+    ap.add_argument("--output-name", help="Output model slug for a single local checkpoint")
     a = ap.parse_args()
+    if a.output_name and (len(a.models) != 1 or os.path.basename(a.output_name) != a.output_name):
+        ap.error("--output-name requires one model and a filename slug")
     from transformers import AutoModelForCausalLM, AutoTokenizer, BitsAndBytesConfig
     os.makedirs(a.out, exist_ok=True)
     items = [json.loads(line) for line in open(a.items)]
@@ -97,7 +100,7 @@ def main():
     json.dump(env, open(f"{a.out}/env_annot.json", "w"))
     log(env)
     for name in a.models:
-        slug = name.split("/")[-1]
+        slug = a.output_name or name.split("/")[-1]
         f = f"{a.out}/annot_{slug}.jsonl"
         if os.path.exists(f):
             log("skip", name)

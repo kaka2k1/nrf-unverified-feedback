@@ -1,0 +1,244 @@
+\section{Results}
+\label{sec:results}
+
+\subsection{From uncalibrated stacking to replication}
+
+An earlier uncalibrated stacking seed block showed a failure of uncalibrated VMS-Stack on BFCL. Its
+accuracy averaged 0.37 points below verified-only, with one
+Holm-adjusted cell loss. The highest-weight rule was always small-loss
+or co-teaching-style (55 and 25 of 80 blocks). Similarly, on the
+synthetic replication grids, uncalibrated stacking placed the largest
+weight on co-teaching-style, small-loss, or pretrain--finetune in
+917/960 runs at $K=4$ and 927/960 at $K=16$, versus only 23 and 32 runs
+for GLC. The L2-regularized logistic candidates are underconfident: in
+the ablation seed blocks, 99.1\%--99.9\% of learned per-candidate
+temperatures lie strictly below one (10th/50th/90th percentiles
+$0.28/0.40/0.63$ at $K=4$ and $0.25/0.35/0.50$ at $K=16$; see the
+supplementary temperature histogram and summary table).
+
+Temperature scaling with $T<1$ sharpens each candidate's probabilities.
+Intuitively (not as a formal theorem), as $T\to 0$ each tempered
+distribution approaches a one-hot vector on its argmax prediction, so
+the mixture negative log-likelihood heavily penalizes items on which
+high-weight members are wrong and behaves closely to a weighted-vote
+correctness criterion (though the operating regime is not near $T\to 0$,
+with median learned temperatures $0.35$--$0.40$, i.e., $1/T\approx 2.5$--$3$). Because temperature scaling of a single candidate
+is strictly monotonic in its logits and never changes its argmax, a
+``calibrated GLC'' standalone scorer would have identical accuracy to
+uncalibrated GLC; scaling acts only by rebalancing the candidates'
+confidence scales during convex mixing. After calibration, GLC becomes
+the most frequent top-weight member (386/960 $K=4$ and 227/960 $K=16$
+replication runs; 309/960 and 224/960 in the ablation seed block), followed
+by co-teaching-style and small-loss. On the same exploratory BFCL seeds,
+calibrated stacking reversed the pooled gap to $+0.37$ points, with a
+95\% interval spanning zero. We wrote the \StackPrereg{} immediately
+after inspecting the exploratory results; the supplement documents the
+earlier seed blocks and BFCL weight logs.
+
+\subsection{Held-out-seed repeat comparisons}
+
+In the held-out-seed repeat (self-registered replication seed block),
+combining GLC with calibrated convex mixing
+(\texttt{VMS-Stack-Cal}) improves mean accuracy over GLC alone by
+\StackCalFourGLC{} points with four actions (H1) and
+\StackCalSixteenGLC{} with 16 (H2). As shown in
+Table~\ref{tab:abl_breakdown}, the gains concentrate in the 40\%
+context and source noise settings ($+0.88$ and $+0.77$ points at $K=4$;
+$+1.01$ and $+0.95$ at $K=16$) versus $0.00$ and $-0.01$ at 20\% noise
+for $K=4$ and $+0.29$ and $+0.44$ for $K=16$. Figure~\ref{fig:delta_vs_rho}
+shows how these effects vary with verification budget $\rho$: the gain
+over verified-only is largest at sparse budgets ($+10.49$ and $+28.53$
+points at $\rho=.02$) and declines monotonically to $+3.67$ and $+8.00$
+points at $\rho=.25$, whereas the margin over GLC varies much less
+across $\rho$ ($+0.37$ to $+0.43$ points at $K=4$; $+0.77$ to
+$+0.50$ points at $K=16$).
+
+All four lower bounds versus verified-only exceed the $-1$ point
+margin (H3), and all are above zero in the replication
+(Table~\ref{tab:stack_pooled}). However, against $+7.50$ and $+19.38$
+point synthetic gains and small BFCL/MetaTool headroom, a $-1$ point
+margin vs.\ verified-only serves only as a weak sanity check rather than
+a comparison against strong baselines. On the synthetic grids,
+\texttt{VMS-Stack-Cal} has lower mean regret than every fixed rule,
+including the shrinkage variants (H4; Table~\ref{tab:vms5_regret}):
+mean/worst-cell regret is $0.61/1.04$ ($K=4$) and $0.33/1.01$ ($K=16$)
+versus $1.02/2.41$ and $1.01/2.61$ for GLC. On BFCL, calibration
+improves mean regret relative to uncalibrated stacking (0.93 vs.\ 1.51
+points), yet the best simple fixed rule (\texttt{source\_prior@0.5})
+reaches lower mean and worst-cell regret ($0.66/0.77$ vs.\ $0.93/0.98$
+for Stack-Cal) and averages $87.67\%$ accuracy ($87.57\%$ for
+\texttt{ctx\_eb@0.5}) versus $87.40\%$ for Stack-Cal (paired mean
+difference $-0.27\pm 0.10$ points over the 20 seeds). On MetaTool,
+calibration lowers mean regret from $0.91$ to $0.88$ points while
+worst-cell regret rises slightly ($1.68$ vs.\ $1.60$), and Stack-Cal
+essentially ties \texttt{source\_prior@0.5} ($42.48\%$ vs.\ $42.44\%$,
+$+0.04\pm 0.08$ points; regret $0.88/1.68$ vs.\ $0.92/1.58$).
+
+In a matched exploratory comparison on five of the archived splits,
+pairwise GCE has higher mean accuracy than Stack-Cal on both benchmarks
+(Table~\ref{tab:v13_real_gce}). All five BFCL differences favor GCE.
+The MetaTool differences change direction across splits.
+\input{tables/v13_real_gce}
+
+To test external validity under genuine human annotation noise rather than
+small-model synthetic feedback, we additionally evaluate five disjoint
+image blocks from CIFAR-10N (300 held-out test images per block, fixed
+48-dimensional spatial features, and real crowd-worker labels;
+Table~\ref{tab:v13_human_noise}). On this human-noise benchmark,
+\texttt{Stack-Cal} ($28.47\%$) and \texttt{Stack-Cal + GCE} ($28.53\%$)
+outperform every comparator: $+0.40$ points over \texttt{Uniform},
+$+0.47$ over \texttt{source\_prior@0.5}, $+0.93$ over OOF-tuned
+\texttt{GCE}, $+1.73$ over \texttt{GLC}, $+2.20$ over OOF-tuned
+\texttt{L2RW}, and $+3.73$ over \texttt{verified\_only}.
+\input{tables/v13_human_noise}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.95\linewidth]{figures/delta_vs_rho.pdf}
+\caption{Mean paired accuracy difference ($\pm 1\text{ SE}$ over the 20
+replication seeds, averaged across the 12 learner--noise cells at each
+$\rho$) for \texttt{VMS-Stack-Cal} minus GLC (left) and minus
+verified-only (right) in the replication seed block.}\label{fig:delta_vs_rho}
+\end{figure}
+
+\input{tables/stack_pooled}
+\input{tables/vms5_regret}
+
+\subsection{Mechanism ablations, lexical noise, and holdout testing}
+
+Tables~\ref{tab:abl_regret}, \ref{tab:abl_contrasts}, and
+\ref{tab:abl_breakdown} report the ablation and lexical-noise seed blocks on
+fresh seeds 60--79 across all three learners (with slice-level 95\% CIs
+in the supplement). The three rules whose
+pooled bootstrap intervals are evaluated in the supplementary pooled
+table (\texttt{VMS-Stack-Cal}, \texttt{VMS-Stack}, and \texttt{VMS-max})
+all satisfy the one-point noninferiority check versus verified-only
+across all four ablation and lexical grids; pooled \texttt{VMS-Stack-Cal}
+gains over GLC are \AblFourGLC{} ($K=4$), \AblSixteenGLC{} ($K=16$),
+\LexFourGLC{} (lexical $K=4$), and \LexSixteenGLC{} (lexical $K=16$).
+Removing temperature scaling raises mean regret on every grid. A shared
+temperature improves accuracy at sixteen actions and provides little
+benefit at four actions. The pattern persists when each candidate's
+NLL contributes separately to choosing the temperature. Grid
+resolution and optimization budget alone do not explain it.
+
+Calibrated uniform averaging trails learned mixing on these grids.
+Removing GLC eliminates the clear original-stack advantage over GLC
+at four actions. Restricting the fitted stack to its three
+highest-weight members changes accuracy little. At four actions,
+Stack-Cal minus GLC averages $+0.02$ points for BGE-small on seeds
+60--79, with a pointwise interval spanning zero. The two halves of the
+seed block have opposite signs.
+
+Holdout-tested fallback results (VMS-LTT and Stack-LTT across holdout
+fractions $h\in\{0.2,0.3,0.5\}$, unguaranteed full-data refits versus
+certified frozen holdout predictors, and uninformative-feedback
+power/low-signal diagnostics alongside an exact placebo implementation check that passes in $4.58\%$ of context:0.4 runs at $K=4$, $\alpha=0.1$) are
+analyzed in Section~\ref{sec:vms-theory} and the supplementary
+holdout-testing table: full-data refits at $h=0.5$ minimize
+regret ($1.59$ and $0.40$ vs.\ $4.64$ and $3.45$ for tested holdout
+predictors) without a finite-sample guarantee, and under uninformative
+feedback Stack-Cal remains safe against VO ($+0.20$/$+1.07$) while
+GLC drops by $-0.55$/$-1.42$.
+
+\input{tables/abl_regret}
+\input{tables/abl_contrasts}
+\input{tables/abl_breakdown}
+
+\subsection{Ablation comparators and baseline controls}
+
+Tables~\ref{tab:mech_tests} and~\ref{tab:fresh_baselines} give paired
+accuracy differences as Stack-Cal minus the comparator. Positive values
+favor Stack-Cal. Regret measures a different quantity, the gap to the
+best fixed member of the original library on the test split. Lower
+regret is better.
+
+Holding mixture weights fixed, soft probability mixing improves on
+hard voting on both grids. Calibrating and averaging three strong
+members already accounts for much of the improvement over GLC at
+$K=16$. The three were identified from earlier fitted stacks, so this
+average benefits from knowledge of which candidates tended to work.
+A blind average of the complete library performs worse. A log-linear
+pool on calibrated probabilities is competitive, particularly at
+$K=16$ (Section~\ref{sec:holm}).
+
+Default GCE, bagged GLC, and the fixed-step L2RW baseline trail the
+stack on both grids. Tuning GCE on the clean folds reverses the
+comparison at $K=16$. Extending the library with the same GCE fits
+improves accuracy on both grids. The following confirmation tests how
+much of that improvement remains on fresh seeds. Test-selected
+regularization and loss settings serve as descriptive references.
+
+\subsection{Multiplicity over the primary contrast family}\label{sec:holm}
+
+Table~\ref{tab:holm_primary} reports Stack-Cal minus each of sixteen
+comparators at both grid sizes on seeds 80--99. Each bootstrap draw
+resamples twenty seeds, carrying all 48 matched cells together.
+Across the 32 Holm-adjusted contrasts, 28 favor Stack-Cal. At $K=16$,
+both clean-fold GCE selectors and the log-linear pool favor the
+comparator. For the log-linear pool the difference is $-0.05$ points
+($p_{\rm H}=.027$), versus $-0.01$ at $K=4$ ($p_{\rm H}=.390$).
+The reference block gives descriptive comparisons for four test-selected
+settings. Stack-Cal variants and GCE library extensions are outside this
+family. Section~\ref{sec:confirm} evaluates the extensions on fresh seeds.
+
+\input{tables/holm_primary}
+
+\subsection{Preregistered confirmation on fresh seeds}\label{sec:confirm}
+
+Because the GCE-extended library was designed after seeing the $K=16$
+GCE result on seeds 80--99, which had also served all earlier controls,
+we preregistered four confirmatory contrasts (document hashed before any
+run) and ran them on fresh seeds 100--119 with the same generator, cells,
+folds, and code path (Table~\ref{tab:confirm}). All four are confirmed
+after Holm adjustment: the 12-point extended stack beats GCE tuned on the
+clean folds by $+1.39\;[1.17, 1.62]$ at $K=4$ and $+0.42\;[0.36, 0.48]$
+at $K=16$ (H1), and the base stack minus the extended stack is
+$-0.11\;[-0.17, -0.05]$ and $-1.14\;[-1.24, -1.04]$ (H2; all
+$p_{\rm H}=.001$, the bootstrap floor). The secondary results reproduce
+the signs seen on seeds 80--99: base Stack-Cal again beats tuned GCE at $K=4$
+($+1.28$) and loses at $K=16$ ($-0.72$), and the extended stack still
+trails the per-run test oracle over the GCE grid at $K=16$ ($-0.18$).
+Library-composition ablations show what the extension relies on. At
+$K=16$, where the total GCE weight averages $0.77$, stacking the 12 GCE
+fits alone comes within $0.09$ points of the full extended stack, so the
+gain there comes mainly from calibrated stacking over the GCE grid. At
+$K=4$ (GCE weight $0.38$), dropping the original library costs
+$0.98$ points and keeping only GLC from it costs $0.43$. In both grids,
+stacking beats selecting the single CV-best candidate from the same
+extended library ($+0.86$ and $+0.91$). Worst-cell regret of the
+extended stack is $0.98$ and $0.28$ points, versus $6.10$ and $1.88$ for
+tuned GCE.
+
+\input{tables/confirm}
+
+As a post hoc baseline control on the same 960 matched confirmation cells per
+grid (seeds 100--119), we also tune the L2RW step size $\eta\in\{0.3,1.0,3.0\}$
+on the clean five-fold out-of-fold NLL (Table~\ref{tab:v13_l2rw_tuned}). Even
+after clean-fold tuning, L2RW trails \texttt{Stack-Cal} by $6.21$ points at
+$K=4$ ($78.76\%$) and $9.66$ points at $K=16$ ($79.88\%$).
+\input{tables/v13_l2rw_tuned}
+
+\input{tables/mech_tests}
+\input{tables/fresh_baselines}
+
+\subsection{Summary of secondary fine-tuning studies}
+
+Table~\ref{tab:sft_dpo_summary} summarizes the secondary Qwen3 QLoRA
+fine-tuning evaluations; full cellwise tables, the earlier archived SFT grid,
+the $\rho=0$ anchor, and the original DPO pair-count artefact are
+deferred to the supplement. Under lookup selection over archived
+supervised fits (three clean folds, ten matched seeds per cell),
+VMS-1SE falls back to verified-only in 62/80 blocks (77.5\%) at 0.6B
+and 60/80 blocks (75.0\%) at 1.7B, with pooled differences versus
+verified-only of \SftPooledOneSE{} points at 0.6B and
+\SftSeventeenPooledOneSE{} at 1.7B (in the combined 16-cell Holm family,
+zero wins or losses against verified-only at either size; vs.\ best
+fixed feedback rule, two adjusted wins at $p_{\rm H}=.031$ at 0.6B and
+zero at 1.7B with smallest $p_{\rm H}=.055$; the separate 8-cell 0.6B
+family is reported in the supplement). Under revised hard-negative DPO
+on Qwen3-0.6B (context noise, $\rho\in\{.05,.25\}$), no feedback arm
+significantly improves on verified-only, whereas naive and source prior
+incur Holm-adjusted losses at $\rho=.25$ ($p_{\rm H}=.023$ and $.012$).
+
+\input{tables/sft_dpo_summary}

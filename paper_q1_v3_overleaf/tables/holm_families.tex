@@ -1,0 +1,21 @@
+\begin{table}[!htbp]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{2.5pt}
+\caption{Holm multiplicity families for every adjusted $p$-value ($p_{\rm H}$) and win/loss count (W/L) reported in the main paper and supplement.}\label{tab:holm_families}
+\begin{tabular}{llrl}
+\toprule
+Analysis & Grouping & Family size $m$ & Where used \\
+\midrule
+Matched linear VMS & Per (rule, ref), testbed & 48 (K4/K16), 4 (BFCL), 12 (MetaTool) & Supp.: Matched VMS \\
+Replication (expl.) & Per (rule, ref), testbed & 48 (K4/K16), 4 (BFCL), 12 (MetaTool) & Supp.: Rep. cells \\
+VMS-LTT / Stack-LTT & Per (rule, ref), seed block & 48 (LTT), 48 (Abl.), 24 (Lex.) & Main + Supp.: LTT \\
+Archived SFT & Cells $\times$ 3 rules vs VO & 48 & Supp.: Archived SFT \\
+VMS-SFT 0.6B (orig.) & Per (rule, ref), 0.6B & 8 & Supp.: VMS-SFT 0.6B \\
+VMS-SFT combined & Per (rule, ref), 0.6B+1.7B & 16 & Main + Supp.: SFT \\
+Hard-neg.\ DPO (0.6B) & 6 arms vs VO per $\rho$ & 6 at .05; 6 at .25 & Main + Supp.: DPO \\
+Active verification & Strategies $\times$ cells vs rand. & 144 & Supp.: Active verif. \\
+Primary synthetic & 16 baselines $\times$ $K$ vs Stack-Cal & 32 & Main: Table~\ref{tab:holm_primary} \\
+\bottomrule
+\end{tabular}
+\end{table}

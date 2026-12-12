@@ -1,0 +1,15 @@
+\begin{table}[!htbp]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{2.5pt}
+\caption{Clean-pool fold-count sensitivity on the \texttt{bge\_small} 10-seed subset (seeds 60--69, 16 cells, K4). Entries are mean / worst-cell regret in points. On this 10-seed \texttt{bge\_small} subset, GLC outperforms Stack-Cal.}\label{tab:abl_kfold}
+\begin{tabular}{lrrrr}
+\toprule
+Folds & VMS-Stack-Cal & Global $T$ & VMS-Stack & GLC \\
+\midrule
+K=3 & 1.01 / 1.58 & 0.94 / 1.40 & 1.20 / 1.86 & 0.71 / 1.36 \\
+K=5 & 0.95 / 1.40 & 0.94 / 1.58 & 1.20 / 1.88 & 0.71 / 1.36 \\
+K=10 & 0.99 / 1.46 & 1.00 / 1.42 & 1.17 / 1.64 & 0.71 / 1.36 \\
+\bottomrule
+\end{tabular}
+\end{table}

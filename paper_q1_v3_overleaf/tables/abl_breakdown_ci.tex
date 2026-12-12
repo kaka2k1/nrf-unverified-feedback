@@ -1,0 +1,44 @@
+\begin{table}[!htbp]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{2.5pt}
+\caption{Slice-level paired accuracy contrasts (points) with unadjusted pointwise 95\% seed-cluster bootstrap intervals ($B=4{,}000$) across the ablation and lexical seed blocks (seeds 60--79; descriptive, not multiplicity-adjusted). Panels A--B report \texttt{Stack-Cal $-$ Method} (positive values favor \texttt{VMS-Stack-Cal}); Panel C reports the auxiliary contrast \texttt{No-GLC $-$ GLC}.}\label{tab:abl_breakdown_ci}
+\begin{tabular}{lrrrr}
+\toprule
+Slice & Abl. K4 & Abl. K16 & Lex. K4 & Lex. K16 \\
+\midrule
+\multicolumn{5}{l}{\emph{Panel A: Stack-Cal minus GLC}} \\
+Learner: BGE-base & $+0.28\;[0.01, 0.55]$ & $+0.27\;[0.10, 0.44]$ & $+0.51\;[0.20, 0.83]$ & $+0.01\;[-0.21, 0.25]$ \\
+Learner: BGE-small & $+0.02\;[-0.30, 0.28]$ & $+0.36\;[0.14, 0.60]$ & $+0.08\;[-0.14, 0.33]$ & $+0.24\;[-0.03, 0.53]$ \\
+Learner: TF-IDF & $+0.56\;[0.39, 0.73]$ & $+0.91\;[0.61, 1.21]$ & $+0.30\;[0.05, 0.58]$ & $+0.93\;[0.39, 1.53]$ \\
+Noise: context 20\% & $-0.17\;[-0.42, 0.04]$ & $+0.20\;[0.01, 0.44]$ & \textemdash & \textemdash \\
+Noise: context 40\% & $+0.76\;[0.41, 1.10]$ & $+1.01\;[0.67, 1.44]$ & \textemdash & \textemdash \\
+Noise: source 40\% & $+0.76\;[0.38, 1.11]$ & $+0.70\;[0.38, 1.02]$ & \textemdash & \textemdash \\
+Noise: uniform 20\% & $-0.21\;[-0.43, -0.01]$ & $+0.14\;[-0.08, 0.35]$ & \textemdash & \textemdash \\
+Noise: lexical 20\% & \textemdash & \textemdash & $+0.01\;[-0.14, 0.16]$ & $+0.21\;[0.02, 0.41]$ \\
+Noise: lexical 40\% & \textemdash & \textemdash & $+0.59\;[0.23, 0.95]$ & $+0.57\;[0.16, 1.00]$ \\
+\midrule
+\multicolumn{5}{l}{\emph{Panel B: Stack-Cal minus Global $T$}} \\
+Learner: BGE-base & $+0.05\;[-0.03, 0.13]$ & $-0.03\;[-0.09, 0.03]$ & $+0.01\;[-0.05, 0.08]$ & $-0.07\;[-0.14, -0.01]$ \\
+Learner: BGE-small & $-0.02\;[-0.07, 0.04]$ & $-0.13\;[-0.23, -0.04]$ & $+0.02\;[-0.04, 0.08]$ & $-0.12\;[-0.22, -0.03]$ \\
+Learner: TF-IDF & $+0.06\;[0.01, 0.11]$ & $-0.12\;[-0.17, -0.07]$ & $-0.05\;[-0.15, 0.06]$ & $-0.27\;[-0.42, -0.14]$ \\
+Noise: context 20\% & $+0.08\;[0.02, 0.14]$ & $-0.03\;[-0.09, 0.02]$ & \textemdash & \textemdash \\
+Noise: context 40\% & $-0.04\;[-0.13, 0.06]$ & $-0.09\;[-0.16, -0.01]$ & \textemdash & \textemdash \\
+Noise: source 40\% & $+0.06\;[-0.01, 0.14]$ & $-0.17\;[-0.26, -0.08]$ & \textemdash & \textemdash \\
+Noise: uniform 20\% & $+0.01\;[-0.06, 0.08]$ & $-0.09\;[-0.15, -0.04]$ & \textemdash & \textemdash \\
+Noise: lexical 20\% & \textemdash & \textemdash & $+0.01\;[-0.05, 0.08]$ & $-0.07\;[-0.11, -0.02]$ \\
+Noise: lexical 40\% & \textemdash & \textemdash & $-0.02\;[-0.12, 0.08]$ & $-0.25\;[-0.36, -0.15]$ \\
+\midrule
+\multicolumn{5}{l}{\emph{Panel C (auxiliary): No-GLC minus GLC}} \\
+Learner: BGE-base & $+0.03\;[-0.30, 0.38]$ & $+0.09\;[-0.15, 0.32]$ & $+0.23\;[-0.19, 0.65]$ & $-0.71\;[-1.20, -0.23]$ \\
+Learner: BGE-small & $-0.30\;[-0.71, 0.05]$ & $+0.16\;[-0.12, 0.46]$ & $-0.30\;[-0.67, 0.05]$ & $-0.58\;[-1.08, -0.07]$ \\
+Learner: TF-IDF & $+0.23\;[0.00, 0.45]$ & $+0.86\;[0.55, 1.18]$ & $-0.18\;[-0.53, 0.19]$ & $+0.61\;[-0.09, 1.29]$ \\
+Noise: context 20\% & $-0.59\;[-0.87, -0.33]$ & $+0.02\;[-0.24, 0.32]$ & \textemdash & \textemdash \\
+Noise: context 40\% & $+0.59\;[0.13, 1.01]$ & $+0.93\;[0.54, 1.40]$ & \textemdash & \textemdash \\
+Noise: source 40\% & $+0.58\;[0.13, 1.01]$ & $+0.52\;[0.15, 0.91]$ & \textemdash & \textemdash \\
+Noise: uniform 20\% & $-0.63\;[-0.96, -0.32]$ & $0.00\;[-0.29, 0.27]$ & \textemdash & \textemdash \\
+Noise: lexical 20\% & \textemdash & \textemdash & $-0.38\;[-0.61, -0.15]$ & $+0.02\;[-0.28, 0.29]$ \\
+Noise: lexical 40\% & \textemdash & \textemdash & $+0.21\;[-0.31, 0.72]$ & $-0.47\;[-1.29, 0.23]$ \\
+\bottomrule
+\end{tabular}
+\end{table}

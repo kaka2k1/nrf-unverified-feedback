@@ -1,0 +1,32 @@
+V11 review controls round 2 (seeds 80-99, same cohort as glob/ctrl; 48 cells per K). Source: results/ctrl2_k{4,16}, ctrl2_sv_k{4,16}.
+Contrasts (Stack-Cal minus X, points, seed-cluster bootstrap B=4000 rng 7)       K=4                  K=16
+  logpool_M (M-param log-linear pool, OOF NLL)                                 -0.01 [-0.04,0.02]   -0.05 [-0.09,-0.01]
+  logit_stack_wide (C by 3-fold CV over 1e-4..1)                                +0.71 [0.47,0.93]    +6.01 [5.54,6.52]
+  gce_oracle (best of 12 (q,C) ON TEST, per run)                                +0.32 [0.10,0.53]    -1.26 [-1.50,-1.03]
+  gce_q0.9_C3 (best fixed config at K=16, post hoc)                             +1.91 [1.57,2.27]    -0.94 [-1.18,-0.70]
+  gce_q0.9_C1 (best fixed config at K=4, post hoc)                              +0.88 [0.69,1.08]    +4.41 [3.87,4.99]
+  l2rw (GD learning-to-reweight, trusted = seed set)                            +4.19 [3.41,5.09]    +11.32 [10.50,12.12]
+  unif_all_cal (uniform over all library candidates, Stack-Cal temps)            +0.83 [0.64,1.06]    +0.72 [0.61,0.84]
+  unif_all_raw                                                                   +0.86 [0.67,1.08]    +0.61 [0.48,0.73]
+  l2rw - verified_only                                                           +3.98 [2.96,4.93]    +7.77 [7.18,8.37]
+  l2rw - l2rw_uniform (reweighting hurts)                                        -2.28 [-3.21,-1.43]  -4.97 [-5.56,-4.40]
+Mean/worst-cell regret vs oracle_select (pts): Stack 0.57/1.14, 0.33/0.86; logpool_M 0.56/0.94, 0.28/0.85;
+  logit_wide 1.28/2.61, 6.34/12.08; gce_oracle 0.89/4.30, -0.94/1.64; l2rw 4.76/7.69, 11.65/20.11; unif_all_cal 1.41/2.41, 1.05/2.39.
+Vocabulary ablation (TF-IDF, seed-only vocabulary tfidf_sv vs full-pool vocabulary), Stack-VO gain:
+  uninformative K=4: full 0.41 [0.08,0.72], seed-vocab 0.03 [-0.22,0.27], diff -0.38 [-0.76,-0.05]
+  uninformative K=16: full 0.59 [0.28,0.88], seed-vocab 0.48 [0.09,0.82], diff -0.12 [-0.39,0.14]
+  context0.4 K=4: full 10.25, seed-vocab 7.74, diff -2.50 [-3.09,-1.90]; K=16: 19.15 vs 14.57, diff -4.58 [-5.21,-3.85]
+Holm (superseded by round 3: m=40; originally 36 two-sided contrasts): all significant except oracle-C K=4 (p=0.0445, Holm 0.089) and
+  logpool_M K=4 (p=0.39). Stack-Cal significantly WORSE than gce_oracle and gce_q0.9_C3 at K=16 and than logpool_M at K=16 (0.05 pt).
+
+ROUND 3 (2026-12-10, vms_ctrl3_cpu.py; results/ctrl3_k{4,16}; analysis results/ctrl3_analyze.py)
+  Stack-Cal minus GCE tuned on clean OOF pool: acc-tuned +1.07 [0.87,1.26] K4, -0.78 [-1.01,-0.55] K16; NLL-tuned +1.16 / -0.93
+  Stack-Cal + default GCE in library minus Stack-Cal: +0.04 [0.00,0.07], +0.09 [0.03,0.14]
+  Stack-Cal + 12 GCE in library minus Stack-Cal: +0.13 [0.06,0.22], +1.17 [0.98,1.36]; regret 0.44/1.14, -0.85/0.07
+  Stack-Cal+12GCE minus acc-tuned GCE: +1.20 [1.04,1.37], +0.39 [0.31,0.49]; minus gce_oracle +0.44 / -0.09 [-0.17,-0.01]
+  Holm family now m=40: 33 favor Stack-Cal, 5 favor comparator (all K16: gce_oracle, gce_q0.9_C3, gce_cv_acc, gce_cv_nll, logpool_M), 2 ns.
+
+CONFIRMATION (2026-12-10, preregistered docs/prereg_v12_confirm.md sha256 c57a7bac..., fresh seeds 100-119; results/ctrl4_*)
+  H1 stack_cal_gce12 - gce_cv_acc: +1.39 [1.17,1.62] K4, +0.42 [0.36,0.48] K16; H2 stack_cal_gce12 - vms_stack_cal: +0.11 [0.05,0.17], +1.14 [1.04,1.24]
+  All 4 confirmed (Holm p=.001, bootstrap floor). Stack-Cal - gce_cv_acc +1.28 / -0.72. Extended - gce_oracle +0.50 / -0.18.
+  Ablations (extended minus): GCE-only stack +0.98 / +0.09; GLC+GCE stack +0.43 / +0.10; CV single select +0.86 / +0.91. GCE weight 0.38 / 0.77.

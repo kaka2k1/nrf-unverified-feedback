@@ -1,0 +1,85 @@
+\section{Verification exchange rates in a categorical model}
+\label{sec:nrf-v2-theory}
+
+These calculations concern estimating a categorical distribution and
+predicting its constant mode. The full derivations, including binary
+limits and the asymptotic calibration cost, are in
+\href{run:../docs/theory_v2.tex}{\texttt{docs/theory\_v2.tex}}.
+
+\paragraph{Known symmetric noise}
+Let $p$ be the law of $K$ true labels, $u=\mathbf 1/K$,
+$\theta=p-u$, and $A_K=1-1/K$. The channel independently leaves
+a label unchanged with probability $1-\eta$ and otherwise draws
+uniformly from the incorrect labels. Its noisy-label law is
+$q=u+b\theta$, where $b=1-\eta/A_K$. For $m$ verified and $l$
+unverified items, let $X$ and $Z$ be the sums of the centered
+clean and noisy one-hot vectors, respectively. Verification is
+independent of the labels and channels. Write $r=\|\theta\|^2$,
+$V=A_K-r>0$, $U=A_K-b^2r$, $\rho=m/(m+l)$ and $I=m+lb^2$.
+The clean-only summed MSE at $k$ observations is $V/k$. For a
+mixed estimator with MSE $M$, the rate is $R_{\rm MSE}=V/(mM)$.
+
+The least-squares estimator $(X+bZ)/I$ is unbiased, since
+$\mathbb E[X]=m\theta$ and $\mathbb E[Z]=lb\theta$. Independence
+and the covariance traces $mV$ and $lU$ give
+\[
+ M_{\rm LS}=\frac{mV+lb^2U}{I^2}.
+\]
+The minimum MSE among unbiased scalar combinations of the two means is
+$M_* = V/(m+lb^2 V/U)$. For $lb^2>0$ this follows by weighting the
+independent unbiased estimates $X/m$ and $Z/(lb)$ in inverse
+proportion to their covariance traces. When $lb^2=0$, the
+verified-only estimator suffices. The optimal rate
+$R_* = 1+b^2(V/U)(1-\rho)/\rho$ decreases in $\rho$ for $b\ne 0$.
+For least squares with $lb^2>0$, comparing $M_{\rm LS}$ to $V/m$
+gives the gain condition $(r+(l/m)V)b^2>2r-A_K$.
+
+\paragraph{Accuracy of the mode decision}
+Suppose $p$ has a unique mode $*$ and write
+$\Delta_j=p_*-p_j$ for $j\ne *$. Predict the maximizer
+$\hat j$ of $X+bZ$ with uniform tie-breaking. The difference in
+scores for $*$ and $j$ has mean $I\Delta_j$. Its independent
+summands have ranges of lengths $2$ on clean items and $2|b|$
+on noisy items. Hoeffding's inequality~\cite{hoeffding1963probability}
+therefore gives
+\[
+ \Pr(\hat j\ne *)\le \sum_{j\ne *}e^{-I\Delta_j^2/2},
+ \qquad
+ p_*-\mathbb E[p_{\hat j}]
+ \le \sum_{j\ne *}\Delta_j e^{-I\Delta_j^2/2}.
+\]
+For clean data the same envelopes use $I=k$, giving an envelope
+exchange rate $I/m$. The exact accuracy instead averages $p_{\hat j}$
+over independent multinomial counts of sizes $m$ and $l$ with
+probabilities $p$ and $q$. Its rate is obtained by inverting the
+clean accuracy curve where the mixed accuracy lies in range.
+
+Even with known reliability, the exact rate can rise with verification.
+For the binary example $n=3$, $p_1=7/10$, $b=1/2$, one clean label
+and two noisy labels give error $151/500$. The clean majority errors
+at counts $0,1,3$ are $1/2,3/10,27/125$. Interpolating those knots
+gives a rate of $0.99$ at $m=1$ and $1$ at $m=3$.
+
+\paragraph{Estimated reliability}
+With independent item draws and source assignments independent of the
+true labels, let source $s$ have symmetric parameter $b_s$, noisy
+covariance trace $U_s=A_K-b_s^2r$, counts $m_s,l_s$, and centered
+unverified sum $Z_s$. Estimate $b_s$ by a clipped transformation of
+the verified agreement rate, optionally with fixed pseudocounts.
+Write $W_s$ for that estimate, $m=\sum_s m_s$, and $D=m+\sum_s l_s W_s^2$.
+For the estimator $(X+\sum_s W_s Z_s)/D$, set
+\[
+ G=\frac{mV+\sum_s l_s W_s^2 U_s}{D^2},
+ \qquad
+ H=\frac{\sum_s l_s W_s(b_s-W_s)}{D}.
+\]
+The probability of agreement is constant across true labels within
+each source, so conditioning on $W$ leaves the clean and unverified
+label sums independent with their original moments. The estimator
+has conditional covariance trace $G$ and conditional bias $\theta H$.
+Its exact MSE is thus $\mathbb E[G]+r\operatorname{Var}(H)+
+r(\mathbb E[H])^2$. It exceeds the verified-only risk when
+$r\mathbb E[H^2]>V/m-\mathbb E[G]$. In disjoint contexts with fixed
+allocation proportions, the overall rate is the ratio of the
+evaluation-weighted clean-only and mixed risks. These formulas
+describe the stated estimators under symmetric noise.

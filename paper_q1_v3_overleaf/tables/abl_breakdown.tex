@@ -1,0 +1,21 @@
+\begin{table}[!htbp]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{2.5pt}
+\caption{Descriptive mean paired difference \texttt{VMS-Stack-Cal $-$ GLC} (accuracy points; positive values favor \texttt{VMS-Stack-Cal}) by learner and noise regime across replication (seeds 40--59), ablation (seeds 60--79) and lexical (seeds 60--79) seed blocks. Unadjusted pointwise 95\% bootstrap intervals for the ablation and lexical slices appear in the supplement.}\label{tab:abl_breakdown}
+\begin{tabular}{lrrrrrr}
+\toprule
+Slice & Rep. K4 & Rep. K16 & Abl. K4 & Abl. K16 & Lex. K4 & Lex. K16 \\
+\midrule
+Learner: BGE-base & +0.51 & +0.33 & +0.28 & +0.27 & +0.51 & +0.01 \\
+Learner: BGE-small & +0.24 & +0.47 & +0.02 & +0.36 & +0.08 & +0.24 \\
+Learner: TF-IDF & +0.47 & +1.22 & +0.56 & +0.91 & +0.30 & +0.93 \\
+Noise: context 20\% & 0.00 & +0.29 & -0.17 & +0.20 & \textemdash & \textemdash \\
+Noise: context 40\% & +0.88 & +1.01 & +0.76 & +1.01 & \textemdash & \textemdash \\
+Noise: source 40\% & +0.77 & +0.95 & +0.76 & +0.70 & \textemdash & \textemdash \\
+Noise: uniform 20\% & -0.01 & +0.44 & -0.21 & +0.14 & \textemdash & \textemdash \\
+Noise: lexical 20\% & \textemdash & \textemdash & \textemdash & \textemdash & +0.01 & +0.21 \\
+Noise: lexical 40\% & \textemdash & \textemdash & \textemdash & \textemdash & +0.59 & +0.57 \\
+\bottomrule
+\end{tabular}
+\end{table}

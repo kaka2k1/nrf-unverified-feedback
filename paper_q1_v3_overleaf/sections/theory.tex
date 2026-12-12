@@ -1,0 +1,115 @@
+\section{What clean validation can establish}
+\label{sec:vms-theory}
+
+\paragraph{Selection and differential transfer}
+Cross-validation over a fixed library of $M$ rules compares fold
+estimates $\widehat A_j=K^{-1}\sum_f\widehat A_{jf}$ against population
+deployment accuracy $\Pi_j$ of each full-data
+fit~\cite{dudoit2005asymptotics,vanderlaan2006epsilon,arlot2010survey}.
+With clean validation sizes $n_{\rm clean}$ of 80--240 items, standard
+Hoeffding union-bound selection radii ($2r=0.506$--$1.057$) are
+practically vacuous relative to observed regrets of a few points, and
+depend on an uncontrolled differential transfer term
+$D_{jk}=(\Pi_j-\Pi_k)-(A_j-A_k)$ capturing relative accuracy shifts
+between fold fits and full-data deployment. We state the formal
+differential-transfer bound (Proposition~S1 of the supplement) and its
+proof in the supplement; the empirical comparisons provide the main
+evidence.
+
+\paragraph{VMS-LTT on an independent holdout}
+We adapt Learn then Test~\cite{angelopoulos2021ltt} to paired accuracy.
+For the guarantee, split off a clean holdout $H$ before feature fitting,
+training or tuning. Withhold its inputs, labels and noisy counterparts
+and freeze the fitted predictors, including verified-only, before
+scoring $H$. For each alternative $j$, let $W_j$ count holdout
+pairs on which only $j$ is correct, and $L_j$ pairs on which only
+verified-only is correct. Let $p_j^+$ and $p_j^-$ be the
+respective probabilities on a fresh deployment item, conditional on
+the frozen fits. For $H_{0j}\colon p_j^+\le p_j^-$, use the one-sided
+exact sign test (the exact paired McNemar test), with $d_j=W_j+L_j$ and
+\[
+  p_j =
+  \begin{cases}
+    \Pr\!\left(\operatorname{Binomial}(d_j,1/2)\ge W_j\right), & d_j>0,\\
+    1, & d_j=0 .
+  \end{cases}
+\]
+VMS-LTT selects the candidate with highest holdout accuracy among the
+rejections at $p_j\le\alpha/(M-1)$, with a fixed tie rule, and
+returns verified-only if there are no rejections.
+
+\begin{proposition}[Holdout error control]
+\label{prop:ltt}
+Suppose the clean holdout items are i.i.d.\ from the deployment
+distribution conditional on the information that fixes the menu and
+prediction functions. For $\alpha\in(0,1)$ and $M\ge 2$, the
+probability that VMS-LTT selects a frozen alternative with population
+accuracy at most that of the frozen verified-only predictor is at
+most $\alpha$.
+\end{proposition}
+This bound is a direct application of the standard textbook one-sided
+exact binomial sign test with Bonferroni correction across the $M-1$
+alternatives.
+
+\paragraph{Corollary (Stack-LTT)}
+Fit a single Stack-Cal predictor using only the training side of an
+outer split, including its inner cross-validation, and compare it to
+verified-only on the outer holdout. Under the same assumptions, the
+one-sided exact test at level $\alpha$ bounds the probability of
+selecting the frozen stack when its accuracy is at most that of the
+frozen verified-only predictor by $\alpha$. This is the single-hypothesis
+case of Proposition~\ref{prop:ltt}.
+
+Proofs and the experiment protocol are in the supplement. Overlapping
+training folds can induce dependence among pooled out-of-fold outcomes.
+Crucially, the guarantees in Proposition~\ref{prop:ltt} and the Stack-LTT
+corollary apply \emph{only} to the frozen holdout-tested predictors
+(\texttt{ltt\_tested}) evaluated on an independent i.i.d.\ holdout from
+the deployment distribution. In our experiments, \texttt{ltt\_full}
+deploys full-data refits selected by those holdout decisions, for which
+there is only empirical evidence and no finite-sample $\alpha$-control
+proof; moreover, TF-IDF vocabularies are constructed before the outer
+split, and the holdout (seed plus verified adaptation rows) differs in
+domain composition from the test target (seen plus unseen domains).
+Extending finite-sample $\alpha$-control to deployed refits would
+require an explicit transfer argument that is not proved here. VMS-1SE
+uses a heuristic fold-based threshold with no finite-sample test
+level~\cite{bengio2004variance}.
+
+The supplementary holdout-testing table reports both the earlier $h=0.3$ refit
+runs and the Stack-LTT holdout-fraction study across
+$h\in\{0.2,0.3,0.5\}$ at $\alpha=0.1$. On seeds 60--79 ($K=4$ and
+$K=16$), increasing $h$ raises Stack-LTT pass rates from $30.4\%$ to
+$80.1\%$ at $K=4$ and from $84.1\%$ to $99.7\%$ at $K=16$, driving
+full-data refit regret down from $5.56$ ($h=0.2$) and $4.39$ ($h=0.3$)
+to $1.59$ points ($h=0.5$) at $K=4$, and from $2.96$ and $0.86$ to
+$0.40$ points at $K=16$. However, the practical full-data refit at $h=0.5$ (\texttt{ltt\_full}) has \emph{no finite-sample $\alpha$-control guarantee}; Proposition~\ref{prop:ltt} and its Stack-LTT corollary apply only to the frozen holdout-tested predictor (\texttt{ltt\_tested}), which incurs substantially higher regret ($7.56/6.65/4.64$ at $K=4$ and $4.51/2.67/3.45$ at $K=16$) because both Stack-Cal and verified-only train on a fraction $1-h$ of the clean items. Observed false-switch rates are $\le 0.52\%$ (full) and $\le 0.21\%$ (tested) at $K=4$ and $0.00\%$ at $K=16$.
+
+Under uninformative feedback (\texttt{uninformative:1.0}, seeds 80--99, 240
+runs per grid), $K=4$ is near-null (Stack-Cal minus VO $=+0.20\;[0.02, 0.38]$
+points) and $K=16$ is strictly non-null ($+1.07\;[0.83, 1.30]$ points, plausibly because candidates still
+use adaptation-pool and verified features; for TF-IDF, fitting the
+vocabulary on seed text only removes the $K=4$ uninformative gain,
+$+0.41\;[0.08, 0.72]\to+0.03\;[-0.22, 0.27]$, but not the $K=16$ gain,
+$+0.59\to+0.48\;[0.09, 0.82]$). Pass rates are $0.00\%/0.42\%/2.08\%$ at $K=4$ and $2.08\%/2.50\%/6.67\%$ at $K=16$ (false switches $\le 1.25\%$ full and $\le 0.83\%$ tested). Because true effects are positive here, these pass rates measure power and low-signal behavior rather than finite-sample $\alpha$-control; an exact placebo LTT check, in which each holdout item's Stack-Cal/VO correctness pair is randomly swapped, passes in $11/240=4.58\%$ (seed-cluster CI $[2.08, 7.92]$) of context:0.4 runs at $K=4$, $h=0.3$, consistent with (conservative) level-$0.1$ behavior of the exact sign test; this checks the test implementation rather than the risk of deployed refits, and in $0/240$ uninformative runs (power-limited: $1.4$ discordant pairs on average). Crucially, in this same uninformative-feedback condition, GLC drops below VO by $-0.55\;[-1.07, -0.09]$ ($K=4$) and $-1.42\;[-1.84, -0.96]$ ($K=16$), so Stack-Cal outperforms GLC by $+0.75\;[0.33, 1.23]$ ($K=4$) and $+2.49\;[2.13, 2.84]$ ($K=16$)---larger than its headline margin under informative noise---and beats \texttt{unif3\_cal} by $+1.26\;[0.78, 1.82]$ and $+2.73\;[2.12, 3.27]$. Thus Stack-Cal avoids GLC's failure when feedback is useless, and part of Stack-Cal's general gain over VO reflects ensemble calibration of clean-data fits rather than signal extracted from noisy feedback labels.
+
+\paragraph{VMS-Stack and temperature calibration}
+The implemented VMS-Stack-Cal has no theoretical guarantee.
+It uses Super Learner stacking with temperature-transformed feedback
+rules~\cite{vanderlaan2007super}. Each rule and prespecified
+temperature pair defines a member of an expanded library. Temperature
+selection is a meta-level fit on the clean out-of-fold predictions.
+The weight fit uses the same predictions after this transformation.
+The floor at $\epsilon=10^{-6}$ before mixing bounds the weight-fit
+loss by $\log(1/\epsilon)$.
+
+The standard finite-library oracle comparison concerns expected
+fold-trained log-loss under i.i.d.\ clean sampling, honest splits and
+the theorem's loss conditions. For calibrated stacking it applies to
+joint cross-validation minimization over a prespecified grid of
+temperatures and weights under those conditions. Our staged fit
+chooses the temperatures by individual losses and then optimizes the
+mixture weights. A claim relative to the expanded oracle would require
+control of the loss gap from those stages. The supplement states the
+comparison and the additional requirements for transferring it to
+full-data accuracy.

@@ -1,0 +1,79 @@
+\section{Related work}
+
+\paragraph{Tool-use agents and noisy objectives}
+Language-model tool use has been studied on API benchmarks and instruction-tuned tool callers~\cite{patil2024gorilla,qin2024toolllm,bfcl,metatool}; here we isolate the downstream routing step of ranking candidate tool names from noisy post-deployment feedback~\cite{song2023survey}.
+Forward and backward loss correction model a class-transition
+matrix~\cite{patrini2017correction}, and confident learning estimates joint label-noise structure to prune errors~\cite{northcutt2021confident}. Gold Loss Correction uses a small
+trusted set to estimate a transition matrix~\cite{hendrycks2018glc}, alongside
+earlier trusted-set label cleaning approaches~\cite{veit2017learning}. Our
+verifier-corrected baseline replaces the observed labels of verified
+items and keeps all other labels. The synthetic linear grid evaluates
+GLC with a linear softmax head and a transition matrix estimated from
+the trusted training subset.
+Generalized cross entropy (GCE)~\cite{zhang2018gce}, symmetric cross entropy and early-learning
+regularization modify the learning objective~\cite{wang2019sce,liu2020elr}.
+DivideMix updates a learned noise partition and uses semi-supervised
+training~\cite{li2020dividemix}. Our small-loss and co-teaching-style
+arms use cross-fitted scores and repeated split filtering, inspired by
+deep Co-teaching~\cite{han2018coteaching}. We include standalone GCE controls on the same linear softmax learners (default $q=0.7$ trails Stack-Cal by $1.0$--$1.2$ points, while GCE with $(q,C)$ tuned on the clean folds beats it at $K=16$ but not at $K=4$, and adding GCE fits to the Stack-Cal library reverses the $K=16$ gap; Table~\ref{tab:fresh_baselines}), while full Co-teaching, Co-teaching+~\cite{yu2019coteachingplus}, and
+DivideMix require separate two-network or semi-supervised training loops and remain outside the comparisons. We fit a full-batch
+L2RW~\cite{ren2018l2rw} with the verified seed set as the trusted set
+(it improves on verified-only but trails Stack-Cal by $4$--$11$ points;
+Table~\ref{tab:fresh_baselines}) but not Meta-Weight-Net or
+MentorNet~\cite{shu2019mwn,jiang2018mentornet}. These learn
+how to weight examples within a fit, while VMS validates a finite set of
+complete fitting rules.
+Meta Label Correction jointly learns a label-correction network and a
+predictor using a trusted validation set~\cite{zheng2021mlc}. Our
+comparisons omit it because the library uses separately fitted linear
+scorers. MLC would require a separate bilevel training baseline.
+
+\paragraph{Validation, stacking and calibration}
+VMS applies cross-validation for estimator selection to a menu of
+feedback rules~\cite{dudoit2005asymptotics,arlot2010survey}.
+Stacked generalization, stacked regressions, and adaptive mixtures of local experts learn combinations
+of predictors or experts~\cite{wolpert1992stacked,breiman1996stacked,jacobs1991adaptive}.
+Super Learner gives a framework for fitting such combinations by
+cross-validated risk minimization~\cite{vanderlaan2007super}, and
+stacking predictive distributions by proper scoring rules (such as the
+logarithmic score) has been studied for misspecified model
+ensembles~\cite{yao2018stacking}.
+Our stack uses log-loss on candidate probabilities after applying
+temperature scaling~\cite{guo2017calibration,hinton2015distilling}, connecting to supervised probability calibration~\cite{niculescumizil2005predicting,kull2019dirichlet} and ensemble
+uncertainty calibration~\cite{lakshminarayanan2017ensembles}. The original stacking
+works and temperature scaling supply the components of the method.
+We compare to uncalibrated stacking on the same candidates. Breiman's
+least-squares regression stack and Guo et al.'s post-processing of
+standalone neural classifiers address different prediction setups.
+Learn then Test motivates the separate holdout variants for risk
+control~\cite{angelopoulos2021ltt}.
+
+\paragraph{Learning from multiple sources}
+Dawid--Skene, Raykar-style methods, MACE and crowd layers estimate
+annotator error structure~\cite{dawid1979maximum,raykar2010learning,hovy2013mace,rodrigues2018crowds}.
+Reliability can depend on the item~\cite{li2019instance}. Our fixed-rule
+grids include adapted EM, classifier-prior and MACE-style baselines
+where the label spaces support them. Each learner receives one
+feedback label per item, which limits both the information available to
+these methods and comparability to dense crowdsourced aggregation.
+Snorkel learns a label model from overlapping and potentially
+dependent labeling functions~\cite{ratner2017snorkel}. We omit it as
+a baseline because feeding the overlapping labeling-function outputs
+to the label model would change the single-feedback-per-item protocol.
+We did not train a differentiable crowd layer or supply multiple
+annotations to an ensemble at training time.
+
+\paragraph{Estimation and preference learning}
+Prediction-powered inference and PPI++ correct statistical estimates
+using a small labeled set and a larger pool of predictions
+\cite{angelopoulos2023ppi,angelopoulos2023ppiplus}. Their control-variate
+logic is relevant to this design. We did not evaluate a prediction-powered
+learning objective. For preference learning, direct preference
+optimization uses a reference policy~\cite{rafailov2023dpo}, rDPO corrects
+preference flips, and conservative DPO smooths preference
+labels~\cite{chowdhury2024rdpo,mitchell2023cdpo}. ROPO and RGPO change
+how preferences contribute to alignment~\cite{liang2025ropo,huang2026rgpo}.
+Our RGPO-style fixed arm borrows a scalar source weight in supervised
+classification. We did not implement these robust preference objectives.
+The separate DPO v3 experiment uses hard negatives and a
+chosen-completion likelihood term to revisit the original protocol.

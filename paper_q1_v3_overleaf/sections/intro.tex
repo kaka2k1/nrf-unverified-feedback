@@ -1,0 +1,63 @@
+\section{Introduction}
+\label{sec:intro}
+
+A tool-selection scorer ranks the available tool names for a query~\cite{patil2024gorilla,qin2024toolllm}.
+A proposed correction supplies a training label, but verifying each
+correction can be costly. Checking a small subset provides trusted
+labels and evidence about where the remaining labels may be useful.
+We study linear scorers fitted on fixed features in this
+label-noise setting~\cite{song2023survey}. Unverified corrections are tool-name labels.
+
+At a given verification budget, training rules differ in how they use
+unverified labels. We use clean out-of-fold predictions to
+temperature-scale the candidate scorers and fit convex mixture weights.
+This yields \texttt{VMS-Stack-Cal}, a calibrated stack over a library of
+linear scorers trained with different feedback rules. We compare it to
+its constituent rules, to accuracy-based selection from the same library,
+to ablation and baseline controls, and to holdout-tested fallback
+variants (\texttt{VMS-LTT} and \texttt{Stack-LTT}).
+
+In a self-registered held-out-seed repeat on the same synthetic generator
+and item pools used during development, combining Gold Loss Correction
+(GLC)~\cite{hendrycks2018glc} with calibrated convex mixing
+(Figure~\ref{fig:pipeline}) improves pooled accuracy over GLC alone by
+\StackCalFourGLC{} and \StackCalSixteenGLC{} points ($K=4$ and $K=16$),
+concentrated at 40\% nominal noise, and achieves the lowest mean regret
+on both synthetic grids (Figure~\ref{fig:delta_vs_rho}). Across two
+subsequent synthetic seed blocks ($K=4/K=16$, including a second
+author-designed generator with query-wording-dependent lexical noise),
+\texttt{Stack-Cal} repeats its margin over GLC, while on the
+model-annotated BFCL and MetaTool benchmarks~\cite{bfcl,metatool} a
+simple fixed shrinkage rule (\texttt{source\_prior@0.5}) matches or
+outperforms stacking.
+
+Ablations clarify what drives these gains and where limits lie.
+Calibration is decisive because L2-regularized candidates are
+underconfident ($T<1$ in nearly all fits), and log-loss probability
+mixing outperforms hard voting and uniform averaging; however, at
+$K=16$, calibrated uniform averaging already accounts for roughly 60\%
+of the gain over GLC, with learned weights contributing about 0.3
+points. A shared global temperature improves modestly over per-candidate
+scaling at $K=16$, an effect reproduced when the shared temperature is
+chosen by pooled individual-candidate NLL instead of mixture NLL
+(with a small advantage for the shared temperature), consistent with parameter tying rather than
+the selection criterion; it shows no advantage at $K=4$
+or on BFCL and MetaTool. Under uninformative feedback, \texttt{Stack-Cal}
+avoids GLC's drop below verified-only, indicating that part of its
+benefit over verified-only arises from ensembling and calibrating
+clean-data fits rather than from noisy labels. Against stronger
+baselines, an $M$-parameter log-linear pool slightly exceeds Stack-Cal at sixteen actions, and generalized cross entropy (GCE) with $(q,C)$ tuned on the
+clean folds beats the base Stack-Cal at $K=16$ (but not at $K=4$);
+adding the GCE fits to the Stack-Cal library reverses this gap on both
+grids (Section~\ref{sec:confirm}), so the method is only as strong as its
+candidate library. For safety gating,
+Learn then Test~\cite{angelopoulos2021ltt} guarantees finite-sample
+error control only for frozen holdout predictors at heavy regret cost,
+whereas practical full-data refits lack finite-sample guarantees, and
+uninformative-feedback pass rates measure low-signal behavior rather
+than $\alpha$-control; as an implementation check, an exact placebo
+null in which the two compared predictors are exchangeable by
+construction passes in $4.58\%$ of context:0.4 runs at $K=4$
+($\alpha=0.1$, seed-cluster CI $[2.08, 7.92]$).
+Secondary Qwen3~\cite{qwen3} SFT/DPO checks mostly returned
+verified-only.

@@ -1,0 +1,22 @@
+\begin{table}[!htbp]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3.0pt}
+\caption{Mechanism tests on the ablation seed block (seeds 60--79, 48 cells per grid). Regret is mean / worst-cell gap to the per-seed retrospective selector. Contrasts report \texttt{Stack-Cal $-$ Method} (positive values favor \texttt{VMS-Stack-Cal}) with 95\% seed-cluster bootstrap intervals ($B=4{,}000$), except the final auxiliary row which reports \texttt{Uniform cal.\ top-3-CV $-$ GLC}. The logistic meta-learner stacker was run on fresh seeds 80--99 and is reported in Table~\ref{tab:fresh_baselines}.}\label{tab:mech_tests}
+\begin{tabular}{lrrrr}
+\toprule
+Method / Contrast & K4 Regret & K4 Contrast (pts) & K16 Regret & K16 Contrast (pts) \\
+\midrule
+VMS-Stack-Cal (reference) & 0.70 / 1.34 & \textemdash & 0.34 / 0.79 & \textemdash \\
+GLC & 0.98 / 2.10 & $+0.28\;[0.08, 0.46]$ & 0.85 / 2.52 & $+0.51\;[0.33, 0.70]$ \\
+Weighted hard vote (Stack-Cal $w$) & 0.94 / 1.90 & $+0.24\;[0.21, 0.28]$ & 0.71 / 1.53 & $+0.37\;[0.31, 0.44]$ \\
+Uniform calibrated top-3 by CV & 1.03 / 1.62 & $+0.33\;[0.25, 0.41]$ & 0.58 / 1.08 & $+0.24\;[0.17, 0.30]$ \\
+Majority vote of top-3 by CV & 1.19 / 1.81 & $+0.49\;[0.40, 0.58]$ & 0.85 / 1.48 & $+0.51\;[0.44, 0.59]$ \\
+OOF-accuracy stacker (Dirichlet) & 0.77 / 1.27 & $+0.07\;[0.04, 0.11]$ & 0.39 / 0.82 & $+0.05\;[0.02, 0.08]$ \\
+Shrunk weights ($0.8w+0.2u$) & 0.71 / 1.34 & $+0.01\;[-0.01, 0.03]$ & 0.33 / 0.82 & $-0.01\;[-0.04, 0.02]$ \\
+\midrule
+\multicolumn{5}{l}{\emph{Auxiliary contrast (not relative to Stack-Cal)}} \\
+Uniform cal.\ top-3-CV $-$ GLC & \textemdash & $-0.05\;[-0.24, 0.13]$ & \textemdash & $+0.28\;[0.08, 0.46]$ \\
+\bottomrule
+\end{tabular}
+\end{table}

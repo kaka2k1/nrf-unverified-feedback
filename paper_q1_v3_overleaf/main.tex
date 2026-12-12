@@ -1,0 +1,84 @@
+\documentclass[preprint,10pt]{elsarticle}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{graphicx}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\usepackage{xcolor}
+\usepackage{microtype}
+\usepackage[hypertexnames=false]{hyperref}
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!60!black,
+  citecolor=blue!60!black,
+  urlcolor=blue!60!black
+}
+\urlstyle{same}
+
+\journal{Neural Networks}
+
+\newcommand{\pending}[1]{\textcolor{red!80!black}{\textbf{[Pending:} #1\textbf{]}}}
+\newcommand{\StackPrereg}{self-registered replication plan}
+\setlength{\emergencystretch}{2em}
+\newtheorem{proposition}{Proposition}
+\newtheorem{remark}{Remark}
+
+\input{tables/stack_numbers}
+\input{tables/abl_numbers}
+\input{tables/sft_pooled_numbers}
+
+\begin{document}
+
+\begin{frontmatter}
+
+\title{Learning Linear Tool-Selection Scorers from Noisy Labels with a Small Verification Budget}
+
+\author[1]{Phong Quyet Dao\corref{cor1}}
+\ead{quyetphonga3@gmail.com}
+\cortext[cor1]{Corresponding author.}
+
+\author[2]{Than Le}
+\ead{ledinhthan@tdmu.edu.vn}
+
+\affiliation[1]{organization={Wisdom Research},
+            city={Ho Chi Minh City},
+            country={Vietnam}}
+
+\affiliation[2]{organization={Institute of Engineering and Technology, Thu Dau Mot University},
+            city={Thu Dau Mot},
+            country={Vietnam}}
+
+\begin{abstract}
+\input{sections/abstract}
+\end{abstract}
+
+\begin{highlights}
+\input{sections/highlights}
+\end{highlights}
+
+\begin{keyword}
+Tool-using agents \sep Noisy-label learning \sep Calibrated stacking \sep Verification budget \sep Generalized cross entropy \sep Gold Loss Correction
+\end{keyword}
+
+\end{frontmatter}
+
+\input{sections/intro}
+\input{sections/related}
+\input{sections/problem}
+\input{sections/methods}
+\input{sections/theory}
+\input{sections/testbeds}
+\input{sections/results}
+\input{sections/limitations}
+\input{sections/conclusion}
+\input{sections/declarations}
+
+\bibliographystyle{elsarticle-num}
+\bibliography{refs}
+
+\end{document}

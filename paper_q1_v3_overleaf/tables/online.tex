@@ -1,0 +1,20 @@
+\begin{table}[!htbp]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{2.5pt}
+\caption{Multi-round online refresh final-round snapshot. Verified-only accuracy is in percent; gains are in points. The best fixed arm is selected retrospectively at each budget.}\label{tab:online}
+\begin{tabular}{lrrrlr}
+\toprule
+Noise & $\rho$ & $m$ & Verified & Best fixed & $\Delta$ \\
+\midrule
+context & 0.02 & 7--21 & 76.01 & Co-teaching-style & +4.78 \\
+context & 0.05 & 24--48 & 78.27 & Co-teaching-style & +4.29 \\
+context & 0.1 & 55--79 & 80.93 & Ctx-EB & +2.89 \\
+context & 0.25 & 155--175 & 85.06 & Ctx-EB & +1.47 \\
+source & 0.02 & 7--21 & 76.01 & Small-loss & +5.13 \\
+source & 0.05 & 24--48 & 78.27 & Co-teaching-style & +4.44 \\
+source & 0.1 & 55--79 & 80.93 & Co-teaching-style & +3.20 \\
+source & 0.25 & 155--175 & 85.06 & Co-teaching-style & +1.48 \\
+\bottomrule
+\end{tabular}
+\end{table}

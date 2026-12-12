@@ -1,0 +1,28 @@
+\begin{table}[!htbp]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{2.5pt}
+\caption{Matched linear fixed-rule budget map, each cell paired over 20 seeds. Verified-only is absolute accuracy (\%); other entries are changes in percentage points, averaged equally across the noise and learner settings of each testbed. $m$ is the realized range of verified pool items. Full fixed-method summaries are in the supplement.}\label{tab:fixed_map}
+\begin{tabular}{lrrrrrrrrr}
+\toprule
+Testbed & $\rho$ & $m$ & Verified & Corr. & Naive & Ctx & CA & SL & CT \\
+\midrule
+Synthetic 4 & 0.02 & 6--18 & 73.10 & +5.26 & +5.01 & +7.58 & +6.46 & +8.71 & +7.84 \\
+Synthetic 4 & 0.05 & 16--44 & 75.53 & +3.31 & +2.58 & +6.70 & +6.13 & +7.31 & +7.06 \\
+Synthetic 4 & 0.1 & 50--79 & 78.60 & +1.26 & -0.49 & +5.34 & +4.19 & +5.56 & +5.40 \\
+Synthetic 4 & 0.25 & 139--182 & 82.97 & -0.85 & -4.86 & +3.05 & +1.64 & +2.85 & +2.71 \\
+Synthetic 16 & 0.02 & 6--20 & 59.40 & +26.92 & +26.56 & +25.38 & +18.65 & +27.72 & +26.34 \\
+Synthetic 16 & 0.05 & 21--46 & 65.80 & +20.93 & +20.16 & +21.79 & +18.04 & +22.56 & +21.91 \\
+Synthetic 16 & 0.1 & 52--87 & 72.87 & +14.45 & +13.09 & +16.23 & +12.99 & +16.45 & +16.12 \\
+Synthetic 16 & 0.25 & 140--187 & 83.83 & +5.29 & +2.13 & +7.15 & +5.38 & +7.31 & +7.29 \\
+BFCL & 0.02 & 13--23 & 85.98 & +1.25 & +0.97 & +1.12 & +0.58 & +0.43 & +0.08 \\
+BFCL & 0.05 & 34--58 & 86.18 & +0.88 & +0.77 & +1.07 & -0.08 & +0.47 & -0.08 \\
+BFCL & 0.1 & 77--109 & 86.65 & +0.52 & +0.30 & +0.60 & -0.50 & +0.15 & -0.25 \\
+BFCL & 0.25 & 210--246 & 87.55 & -0.45 & -0.60 & +0.10 & -0.42 & -0.42 & -0.52 \\
+MetaTool & 0.02 & 7--18 & 41.84 & +0.14 & +0.29 & +0.40 & +0.22 & +0.24 & +0.28 \\
+MetaTool & 0.05 & 24--41 & 41.84 & +0.32 & +0.29 & +0.44 & +0.32 & +0.29 & +0.34 \\
+MetaTool & 0.1 & 53--78 & 42.05 & -0.04 & +0.08 & +0.34 & +0.14 & +0.08 & +0.14 \\
+MetaTool & 0.25 & 140--186 & 42.33 & -0.01 & -0.19 & +0.18 & -0.01 & +0.03 & -0.03 \\
+\bottomrule
+\end{tabular}
+\end{table}

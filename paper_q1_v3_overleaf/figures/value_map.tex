@@ -1,0 +1,24 @@
+\begin{figure}[!htbp]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{2.5pt}
+\caption{Synthetic four-action value map. Entries are verifier-corrected / highest mean among evaluated non-privileged fixed arms (including verified-only), as accuracy differences in percentage points at the same budget. The second number is a descriptive, test-selected comparison. Colour follows that number.}\label{fig:value_map}
+\begin{tabular}{llrrrr}
+\toprule
+Learner & Noise & .02 & .05 & .10 & .25 \\
+\midrule
+BGE-base & context 20\% & \colorbox{blue!24}{+5.7/+7.8} & \colorbox{blue!19}{+3.5/+6.3} & \colorbox{blue!15}{+2.3/+5.1} & \colorbox{blue!8}{+0.0/+2.7} \\
+BGE-base & context 40\% & \colorbox{blue!12}{-5.6/+4.1} & \colorbox{blue!11}{-6.2/+3.6} & \colorbox{blue!10}{-6.3/+3.2} & \colorbox{blue!5}{-6.1/+1.5} \\
+BGE-base & source 40\% & \colorbox{blue!17}{-4.6/+5.7} & \colorbox{blue!13}{-6.0/+4.3} & \colorbox{blue!8}{-6.4/+2.6} & \colorbox{blue!3}{-6.1/+1.1} \\
+BGE-base & uniform 20\% & \colorbox{blue!24}{+6.2/+8.0} & \colorbox{blue!21}{+4.6/+7.1} & \colorbox{blue!15}{+2.6/+4.9} & \colorbox{blue!8}{+0.8/+2.5} \\
+BGE-small & context 20\% & \colorbox{blue!28}{+7.5/+9.3} & \colorbox{blue!23}{+5.3/+7.7} & \colorbox{blue!19}{+3.1/+6.2} & \colorbox{blue!9}{+0.2/+2.9} \\
+BGE-small & context 40\% & \colorbox{blue!16}{-2.7/+5.4} & \colorbox{blue!14}{-3.7/+4.7} & \colorbox{blue!11}{-5.1/+3.7} & \colorbox{blue!7}{-4.9/+2.3} \\
+BGE-small & source 40\% & \colorbox{blue!23}{-1.3/+7.5} & \colorbox{blue!17}{-3.2/+5.6} & \colorbox{blue!10}{-4.6/+3.3} & \colorbox{blue!4}{-5.4/+1.4} \\
+BGE-small & uniform 20\% & \colorbox{blue!30}{+8.3/+10.0} & \colorbox{blue!26}{+6.1/+8.8} & \colorbox{blue!18}{+3.2/+6.2} & \colorbox{blue!9}{+0.8/+2.9} \\
+TF-IDF & context 20\% & \colorbox{blue!35}{+18.3/+19.1} & \colorbox{blue!35}{+15.6/+16.5} & \colorbox{blue!35}{+11.8/+12.8} & \colorbox{blue!21}{+6.1/+7.0} \\
+TF-IDF & context 40\% & \colorbox{blue!28}{+6.0/+9.3} & \colorbox{blue!25}{+4.0/+8.4} & \colorbox{blue!26}{+1.8/+8.7} & \colorbox{blue!17}{-1.1/+5.7} \\
+TF-IDF & source 40\% & \colorbox{blue!33}{+7.2/+11.0} & \colorbox{blue!32}{+4.8/+10.5} & \colorbox{blue!23}{+1.5/+7.5} & \colorbox{blue!14}{-0.5/+4.7} \\
+TF-IDF & uniform 20\% & \colorbox{blue!35}{+18.0/+18.6} & \colorbox{blue!35}{+14.9/+15.9} & \colorbox{blue!35}{+11.1/+12.2} & \colorbox{blue!20}{+6.0/+6.8} \\
+\bottomrule
+\end{tabular}
+\end{figure}

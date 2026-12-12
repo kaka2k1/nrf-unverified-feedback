@@ -1,0 +1,41 @@
+tfidf seed 58 7147s
+tfidf seed 59 7258s
+done 7258.5297338962555
+== glob_bfcl 80
+                  mean_regret  worst_cell
+verified_only            2.01        2.62
+source_prior@0.5         0.68        0.77
+vms_max                  1.15        1.32
+vms_stack_cal            0.87        1.02
+g_T11_eg500              0.92        1.12
+g_T41_eg2000             0.85        1.08
+g_T11_refit2000          0.95        1.12
+pc_T11                   0.88        1.00
+pc_mixnll                0.80        0.98
+unif_top3cv_cal          0.94        1.10
+oracle_select            0.00        0.00
+g_T11_eg500-stack_cal -0.05 [-0.16,+0.05]
+g_T41_eg2000-stack_cal +0.02 [-0.05,+0.09]
+pc_mixnll-stack_cal +0.07 [-0.08,+0.23]
+unif_top3cv_cal-stack_cal -0.07 [-0.27,+0.11]
+source_prior@0.5-stack_cal +0.19 [-0.05,+0.39]
+== glob_metatool 240
+                  mean_regret  worst_cell
+verified_only            1.24        2.00
+source_prior@0.5         0.96        1.68
+vms_max                  1.15        1.95
+vms_stack_cal            0.92        1.80
+g_T11_eg500              0.89        1.75
+g_T41_eg2000             0.89        1.75
+g_T11_refit2000          0.89        1.78
+pc_T11                   0.92        1.73
+pc_mixnll                0.95        1.78
+unif_top3cv_cal          1.00        1.58
+oracle_select            0.00        0.00
+g_T11_eg500-stack_cal +0.03 [-0.05,+0.11]
+g_T41_eg2000-stack_cal +0.03 [-0.04,+0.09]
+pc_mixnll-stack_cal -0.03 [-0.13,+0.08]
+unif_top3cv_cal-stack_cal -0.07 [-0.18,+0.03]
+source_prior@0.5-stack_cal -0.03 [-0.12,+0.05]
+
+[exited with code 0]

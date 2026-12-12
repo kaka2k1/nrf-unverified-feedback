@@ -23,6 +23,21 @@ def test_zero_noise_is_clean():
     assert (b["adapt"].y_fb == b["adapt"].y_true).all()
 
 
+def test_expanded_benchmark_and_fixed_label_baselines():
+    from nrf import tool_names
+
+    b = make_benchmark(seed=23, n_labels=16, verify_rate=.1)
+    a = b["adapt"]
+    nested = make_benchmark(seed=23, n_labels=16, verify_rate=.25)["adapt"]
+    assert set(a.y_true) == set(range(16)) and len(set(tool_names("crm", 16))) == 16
+    assert np.array_equal(a.y_fb, nested.y_fb) and (nested.verified | ~a.verified).all()
+    obs = observable_view(a)
+    p = np.full((len(a), 16), 1 / 16)
+    for m in ("ds_source", "crowd_seed", "ctx_crowd", "mace", "rgpo_style"):
+        y, w, q = method_weights(m, obs, p)
+        assert np.all((0 <= y) & (y < 16)) and np.isfinite(w).all() and np.isfinite(q).all()
+
+
 def test_observable_view_hides_unverified_truth():
     b = make_benchmark(seed=2)
     obs = observable_view(b["adapt"])
@@ -40,8 +55,9 @@ def test_no_leakage_from_unverified_truth(m):
     a2 = a.copy()
     unv = ~a2.verified.to_numpy()
     a2.loc[unv, "y_true"] = rng.permutation(a2.loc[unv, "y_true"].to_numpy())
-    y1, w1, _ = method_weights(m, observable_view(a), p)
-    y2, w2, _ = method_weights(m, observable_view(a2), p)
+    kwargs = {"fit_score": _tfidf_fit_score(b)} if m == "ctx_eb_smallloss" else {}
+    y1, w1, _ = method_weights(m, observable_view(a), p, **kwargs)
+    y2, w2, _ = method_weights(m, observable_view(a2), p, **kwargs)
     assert np.array_equal(y1, y2) and np.allclose(w1, w2)
 
 

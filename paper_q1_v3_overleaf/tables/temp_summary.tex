@@ -1,0 +1,16 @@
+\begin{table}[!htbp]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{2.5pt}
+\caption{Learned temperatures and highest-weight calibrated members in \texttt{vms\_stack\_cal} runs of the ablation and lexical seed blocks (16 candidate temperatures per run).}\label{tab:temp_summary}
+\begin{tabular}{lrrrrp{4.6cm}}
+\toprule
+Seed block & Runs & $T<1$ & 10/50/90\% $T$ & Global $T$ & Top-3 leaders \\
+\midrule
+K4 & 960 & 99.4\% & 0.28 / 0.40 / 0.63 & 0.40 & GLC (309), Co-teaching-style (195), Ctx-EB (155) \\
+K16 & 960 & 99.9\% & 0.25 / 0.35 / 0.50 & 0.25 & GLC (224), Co-teaching-style (186), Small-loss (183) \\
+Lexical K4 & 480 & 99.1\% & 0.28 / 0.40 / 0.63 & 0.40 & GLC (196), Co-teaching-style (116), Small-loss (54) \\
+Lexical K16 & 480 & 99.9\% & 0.28 / 0.35 / 0.50 & 0.40 & GLC (191), Co-teaching-style (77), Small-loss (65) \\
+\bottomrule
+\end{tabular}
+\end{table}

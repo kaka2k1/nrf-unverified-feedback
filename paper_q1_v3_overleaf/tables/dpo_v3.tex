@@ -1,0 +1,19 @@
+\begin{table}[!htbp]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{2.5pt}
+\caption{Revised hard-negative DPO on Qwen3-0.6B with synthetic context noise (10 seeds per budget). Entries show mean training pairs, mean accuracy (\%), paired change versus verified-only (points), and Holm-adjusted $p$ over the six sign-flip contrasts at each budget.}\label{tab:dpo_v3}
+\begin{tabular}{lrrrrrrrr}
+\toprule
+Method & Pairs .05 & Acc. .05 & $\Delta$ & $p_{\rm H}$ & Pairs .25 & Acc. .25 & $\Delta$ & $p_{\rm H}$ \\
+\midrule
+Seed-only scorer & \textemdash & 81.92 & 0.00 & 1.000 & \textemdash & 81.92 & -3.66 & 0.020 \\
+Verified-only & 30.8 & 81.92 & 0.00 & \textemdash & 157.8 & 85.58 & 0.00 & \textemdash \\
+Naive & 640.0 & 72.70 & -9.22 & 0.082 & 640.0 & 72.68 & -12.90 & 0.023 \\
+Source prior & 528.9 & 76.06 & -5.86 & 0.186 & 574.9 & 77.68 & -7.90 & 0.012 \\
+Ctx-EB & 449.7 & 79.12 & -2.80 & 0.664 & 472.4 & 83.66 & -1.92 & 0.240 \\
+Small-loss & 397.1 & 81.82 & -0.10 & 1.000 & 445.2 & 84.74 & -0.84 & 0.965 \\
+Ctx-EB + small-loss & 422.8 & 83.86 & +1.94 & 0.797 & 451.0 & 84.22 & -1.36 & 0.965 \\
+\bottomrule
+\end{tabular}
+\end{table}

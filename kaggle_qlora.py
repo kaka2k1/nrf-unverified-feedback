@@ -106,7 +106,7 @@ def score_candidates(model, enc, df, device, bs=32):
     for s in range(0, len(order), bs):
         b = order[s:s + bs]
         ids, att, lab = collate([seqs[j] for j in b], enc.tok.pad_token_id, device)
-        with torch.autocast("cuda", dtype=AMP_DTYPE):
+        with torch.autocast("cuda", dtype=AMP_DTYPE, enabled=torch.device(device).type == "cuda"):
             lp, _ = seq_logprob(model, ids, att, lab)
         for j, v in zip(b, lp.tolist()):
             scores[idx[j]] = v
@@ -133,7 +133,7 @@ def generate_check(model, enc, df, device, n, bs=16):
         for i, p in enumerate(prompts):
             ids[i, L - len(p):] = torch.tensor(p)
             att[i, L - len(p):] = 1
-        with torch.autocast("cuda", dtype=AMP_DTYPE):
+        with torch.autocast("cuda", dtype=AMP_DTYPE, enabled=torch.device(device).type == "cuda"):
             out = model.generate(input_ids=ids.to(device), attention_mask=att.to(device), max_new_tokens=24,
                                  do_sample=False, pad_token_id=tok.pad_token_id)
         for i, (d, y) in enumerate(zip(part.domain, part.y_true)):
@@ -149,7 +149,8 @@ def load_model(args, device):
     from peft import LoraConfig, get_peft_model, prepare_model_for_kbit_training
     from transformers import AutoModelForCausalLM, BitsAndBytesConfig
 
-    kw = dict(torch_dtype=AMP_DTYPE, device_map={"": 0})
+    on_cuda = torch.device(device).type == "cuda"
+    kw = dict(torch_dtype=AMP_DTYPE if on_cuda else torch.float32, device_map={"": 0 if on_cuda else "cpu"})
     if not args.no_4bit:
         kw["quantization_config"] = BitsAndBytesConfig(load_in_4bit=True, bnb_4bit_quant_type="nf4",
                                                        bnb_4bit_use_double_quant=True,
@@ -181,7 +182,7 @@ def train_lora(model, enc, items, args, device, steps, run_seed):
     warm = max(1, int(0.1 * steps))
     sched = torch.optim.lr_scheduler.LambdaLR(
         opt, lambda s: (s + 1) / warm if s < warm else max(0.0, (steps - s) / max(1, steps - warm)))
-    scaler = torch.amp.GradScaler("cuda", enabled=(AMP_DTYPE == torch.float16))
+    scaler = torch.amp.GradScaler("cuda", enabled=(torch.device(device).type == "cuda" and AMP_DTYPE == torch.float16))
     wbar = float(np.mean([w for _, _, w in items]))
     model.train()
     perm, pos, losses = rng.permutation(len(items)), 0, []
@@ -192,7 +193,7 @@ def train_lora(model, enc, items, args, device, steps, run_seed):
         pos += args.batch
         ids, att, lab = collate([(p, c) for p, c, _ in batch], enc.tok.pad_token_id, device)
         w = torch.tensor([x[2] for x in batch], device=device, dtype=torch.float32)
-        with torch.autocast("cuda", dtype=AMP_DTYPE):
+        with torch.autocast("cuda", dtype=AMP_DTYPE, enabled=torch.device(device).type == "cuda"):
             lp, n = seq_logprob(model, ids, att, lab)
         nll = -lp / n.clamp(min=1)
         loss = (w * nll).sum() / (len(batch) * wbar)
@@ -278,16 +279,21 @@ def main():
     ap.add_argument("--time-budget-min", type=float, default=600)
     ap.add_argument("--amp", choices=["auto", "fp16", "bf16"], default="auto")
     ap.add_argument("--smoke", action="store_true")
+    ap.add_argument("--device", choices=["cuda", "cpu"], default="cuda")
     ap.add_argument("--out", default="out")
     args = ap.parse_args()
     if args.smoke:
         args.max_steps, args.seed_steps, args.n_test_seen, args.n_test_held, args.n_gen = 5, 5, 8, 8, 4
         args.methods = ["naive", "source_prior", "vcfl", "ca_vcfl"]
     os.makedirs(args.out, exist_ok=True)
-    assert torch.cuda.is_available(), "CUDA not available"
-    device = torch.device("cuda:0")
+    use_cuda = args.device == "cuda"
+    if use_cuda and not torch.cuda.is_available():
+        ap.error("CUDA not available")
+    if not use_cuda and not (args.smoke and args.no_4bit):
+        ap.error("CPU is available for unquantized smoke tests only")
+    device = torch.device("cuda:0" if use_cuda else "cpu")
     # T4 (sm_75) reports bf16 "supported" via slow emulation -> only use bf16 natively (sm_80+)
-    if args.amp == "bf16" or (args.amp == "auto" and torch.cuda.get_device_capability(0)[0] >= 8):
+    if use_cuda and (args.amp == "bf16" or (args.amp == "auto" and torch.cuda.get_device_capability(0)[0] >= 8)):
         AMP_DTYPE = torch.bfloat16
     info = env_info(args)
     info["amp_dtype"] = str(AMP_DTYPE)
@@ -309,10 +315,18 @@ def main():
         log("RESULT", json.dumps({k: (round(v, 4) if isinstance(v, float) else v) for k, v in r.items()
                                   if k not in ("losses",)}))
 
+    def reset_peak():
+        if use_cuda:
+            torch.cuda.reset_peak_memory_stats()
+
+    def peak():
+        return torch.cuda.max_memory_allocated() / 2**30 if use_cuda else 0.
+
     for s in args.seeds:
         for nz in args.noise:
             b = make_benchmark(seed=1000 + s, noise=nz, noise_type=args.noise_type, verify_rate=args.verify_rate,
-                               n_test_seen=args.n_test_seen, n_test_held=args.n_test_held)
+                               n_test_seen=args.n_test_seen, n_test_held=args.n_test_held,
+                               **({} if use_cuda else {"n_adapt": 24}))
             seed_df, adapt, test = b["seed"], b["adapt"], b["test"]
             obs = observable_view(adapt)
             base = dict(seed=s, noise=nz, noise_type=args.noise_type, verify_rate=args.verify_rate,
@@ -322,13 +336,13 @@ def main():
                           for d, t, y in zip(seed_df.domain, seed_df.text, seed_df.y_true)]
 
             # frozen + seed model (shared by all methods of this (seed, noise))
-            torch.cuda.reset_peak_memory_stats()
+            reset_peak()
             t0 = time.time()
             model, gpm = load_model(args, device)
             if not args.skip_frozen and nz == args.noise[0]:
                 r = evaluate(model, enc, test, device, args)
                 record(dict(base, method="frozen", sec=time.time() - t0,
-                            peak_vram_gb=torch.cuda.max_memory_allocated() / 2**30, **r))
+                            peak_vram_gb=peak(), **r))
             model = add_lora(model, gpm, args)
             t0 = time.time()
             train_lora(model, enc, seed_items, args, device, args.seed_steps, run_seed=s)
@@ -336,7 +350,7 @@ def main():
             p_seed_fb = p_adapt[np.arange(len(adapt)), obs.y_fb.to_numpy()]
             r = evaluate(model, enc, test, device, args)
             record(dict(base, method="seed_only", steps=args.seed_steps, sec=time.time() - t0,
-                        peak_vram_gb=torch.cuda.max_memory_allocated() / 2**30,
+                        peak_vram_gb=peak(),
                         seed_model_adapt_acc=float((p_adapt.argmax(1) == adapt.y_true.to_numpy()).mean()), **r))
             del model
             free()
@@ -353,7 +367,7 @@ def main():
                     items = seed_items + [(enc.prompt_ids(d, t), enc.completion_ids(d, int(y)), float(wi))
                                           for d, t, y, wi in zip(adapt.domain, adapt.text, labels, w) if wi > 0]
                     log(f"--- {m}: {len(items)} items, diag {json.dumps({k: round(v, 3) for k, v in diag.items()})}")
-                    torch.cuda.reset_peak_memory_stats()
+                    reset_peak()
                     t0 = time.time()
                     model, gpm = load_model(args, device)
                     model = add_lora(model, gpm, args)
@@ -361,7 +375,7 @@ def main():
                     t_train = time.time() - t0
                     r = evaluate(model, enc, test, device, args)
                     record(dict(base, method=m, sec=time.time() - t0, train_sec=t_train,
-                                peak_vram_gb=torch.cuda.max_memory_allocated() / 2**30,
+                                peak_vram_gb=peak(),
                                 final_loss=float(np.mean(losses[-10:])), losses=losses, **diag, **r))
                     del model
                     free()

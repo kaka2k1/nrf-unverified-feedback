@@ -1,0 +1,60 @@
+{
+ "args": {
+  "setup": "bfcl",
+  "items": "data/bfcl_items.jsonl",
+  "annot_dir": "results/v2_strong/annotations/bfcl",
+  "learners": [
+   "bge_small"
+  ],
+  "seed_start": 20,
+  "n_labels": 4,
+  "embed_batch": 16,
+  "strong_source": "Qwen3-8B",
+  "strong_share": 0.5,
+  "seeds": 20,
+  "workers": 3,
+  "methods": [
+   "verified_only",
+   "naive",
+   "verifier_corrected",
+   "conf_filter",
+   "source_prior",
+   "ctx_eb",
+   "ca_eb",
+   "self_train",
+   "oracle_clean",
+   "ds_source",
+   "crowd_seed",
+   "ctx_crowd",
+   "mace",
+   "rgpo_style",
+   "small_loss",
+   "coteach",
+   "ctx_eb_smallloss"
+  ],
+  "cache": "results/cpu_bfcl_breakeven",
+  "embed_only": false,
+  "out": "results/v2_strong/bfcl/half"
+ },
+ "rhos": [
+  0.02,
+  0.05,
+  0.1,
+  0.25
+ ],
+ "rho_curve": [
+  0.0,
+  0.02,
+  0.05,
+  0.1,
+  0.15,
+  0.25,
+  0.35,
+  0.5,
+  0.75,
+  1.0
+ ],
+ "tau": 0.5,
+ "gamma": 2.0,
+ "sec": 91.30676698684692
+}

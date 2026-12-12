@@ -1,0 +1,21 @@
+Control experiments (vms_ctrl_cpu.py; seeds 80-99; bge_small/bge_base/tfidf; 48 cells; seed-cluster bootstrap B=4000, rng 7)
+Pooled deltas, accuracy points [95% CI]. Full: results/contrast_ci_ctrl.csv, per-cell: contrast_ci_ctrl_cells.csv
+                         K=4                      K=16
+Stack-Cal - VO           +8.17 [7.55, 8.85]       +19.09 [18.09, 20.07]
+Stack-Cal - GLC          +0.30 [0.14, 0.47]       +0.80 [0.61, 0.98]
+Stack-Cal - GLC oracleC  +0.15 [0.005, 0.32]      +0.73 [0.55, 0.90]
+Stack-Cal - GLC bag2(U)  +0.98 [0.76, 1.21]       +2.06 [1.81, 2.32]
+Stack-Cal - GCE(q=.7)    +1.21 [0.97, 1.45]       +1.03 [0.79, 1.27]
+Stack-Cal - logit_stack  +0.51 [0.30, 0.73]       +5.76 [5.27, 6.27]
+GLC oracleC - GLC        +0.14 [0.10, 0.19]       +0.07 [0.04, 0.11]
+GLC bag2 - GLC           -0.68 [-0.82, -0.56]     -1.26 [-1.42, -1.10]
+GLC C x0.3/x3/x10 vs Stack-Cal: -2.84/-2.90/-6.18 (K4), -8.96/-3.64/-7.51 (K16): default C near-optimal, all learners
+g_T41_eg2000 - Stack-Cal -0.03 [-0.07, 0.00]      +0.08 [0.05, 0.11]
+g_indiv - Stack-Cal      -0.06 [-0.11, 0.00]      +0.10 [0.05, 0.14]
+g_T41 - g_indiv          +0.02 [-0.02, 0.06]      -0.02 [-0.05, 0.01]
+=> global-T gain at K16 does not depend on mixture-vs-individual NLL for the temperature.
+
+Placebo LTT (ctrl_ltt_k4, h=0.3, alpha=0.1 [script default; verified: a placebo with p=0.0898 passed], exact sign test on randomly swapped correctness pairs):
+  context:0.4        11/240 = 4.58% [2.31, 8.05] (CP95, assumes independence) / seed-cluster bootstrap [2.08, 7.92] (swap masks shared within seed; 8/20 seeds any pass); mean discordant pairs 7.1; real Stack-LTT pass 45.4%
+  uninformative:1.0   0/240 = 0.00% [0, 1.53];   mean discordant pairs 1.4 (power-limited); real pass 0.42%
+  pooled             11/480 = 2.29% [1.15, 4.06]

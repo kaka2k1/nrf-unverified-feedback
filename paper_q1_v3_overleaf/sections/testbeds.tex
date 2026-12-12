@@ -1,0 +1,163 @@
+\section{Testbeds and evaluation}
+\label{sec:testbeds}
+
+\paragraph{Synthetic tool selection}
+Each replicate has 80 clean seed items, 640 adaptation items and
+500 test items. Of the 12 simulated API domains, eight are used for
+training and the seen-domain test set (300 items). Four domains appear
+only in the unseen-domain test set (200 items). The four-action task uses
+search, create, update and delete. The 16-action stress test adds
+distinct actions and keeps the sample counts fixed. Local conventions
+such as soft delete can change the correct routing decision.
+
+For each pool item, sample one of six sources, draw a corruption
+indicator using that source's rate in context, and draw an independent
+Bernoulli verification mask of probability $\rho$. The four noise
+settings are uniform 20\%, source-dependent 40\%, and context-dependent
+20\% and 40\%. For uniform noise, a corrupt label is drawn uniformly
+from the other actions. For source noise, the target rate is multiplied
+by equally spaced source factors from $0.25$ to $1.75$. In the context
+setting, draw three weak training domains for each source. Use
+$\eta/3$ elsewhere and
+$\min\{0.95,[\eta-(1-f)\eta/3]/f\}$ in weak domains, with $f=3/8$.
+For source and context noise, a corrupt annotation uses a fixed
+source--domain--action confusion with probability $0.8$ and a random
+wrong action otherwise. The probability of corruption depends on the
+source for source noise and on the source and domain for context noise.
+The systematic wrong action also depends on the true action. A single
+transition matrix shared across sources and domains therefore
+misspecifies the conditional corruption process in both structured
+settings. The uniform setting does use a shared symmetric matrix.
+Within a fixed source, domain and true action, the corrupted label
+has no further dependence on the wording of the query.
+
+To test wording-dependent, non-class-conditional corruption, we also
+construct a second synthetic generator (lexical noise). Each vocabulary
+word $w$ receives a seeded difficulty $d_w\sim\operatorname{Beta}(0.5,2)$.
+For a query with words $w_1,\dots,w_L$, the corruption probability is
+$\min\{0.95,\eta\,(L^{-1}\sum_\ell d_{w_\ell})/\mathbb E[d]\}$ for
+nominal rate $\eta\in\{0.20,0.40\}$. When corrupted, the replacement
+label is chosen deterministically among the remaining actions via a hash
+of the hardest word and the reference action. This generator is also
+author-designed.
+
+\paragraph{Model-generated feedback}
+The BFCL and MetaTool derivatives~\cite{bfcl,metatool} contain 1,250 and
+995 items. Each seed draws 300 test items and 64 clean seed items,
+leaving 886 and 631 adaptation items, respectively. The learner scores
+candidate names given the query. The candidates' names and descriptions
+inform the grouping into eight operational contexts, and descriptions
+are available to the annotators. One of seven open-weight LLMs supplies
+the feedback per adaptation item. They include two SmolLM2 models,
+two Qwen2.5 models, Granite-3.1-2B, Phi-3.5-mini and Qwen3-1.7B. The
+separate strong-source intervention adds Qwen3-8B and varies its sampling
+share. Splits are by item, so candidate sets can recur across splits.
+
+\paragraph{Evaluated learners and seed blocks}
+The synthetic linear learners use regularized softmax regression with
+TF-IDF, frozen BGE-small or frozen BGE-base features~\cite{bge}. The
+annotated tasks use regularized logistic pairwise scores. The earlier matched linear budget
+map and matched selection grids appear in the supplement.
+Each VMS cell has 20 seeds and five clean folds. The synthetic grids
+each cross three feature sets, four noise settings and four budgets
+$\rho\in\{0.02,0.05,0.10,0.25\}$. The BFCL grid uses BGE-small at
+those four budgets. MetaTool uses all three feature sets at those
+budgets. The exploratory seed blocks use seeds 20--39 on synthetic data
+and 0--19 on BFCL and MetaTool. The held-out-seed repeat (referred to
+as the replication seed block in the tables) on the same
+generator and item pools uses seeds 40--59
+and 20--39, respectively. BFCL seed IDs 20--39 also occur in the
+matched linear budget map on the same items.
+We wrote the \StackPrereg{} (reproduced in the supplement) immediately
+after inspecting the exploratory results and before the held-out-seed runs. It specifies the library,
+temperature grid, stacking procedure and analysis. The SHA-256 manifest
+recorded in the supplementary provenance table covers the five core experiment, GLC, and analysis scripts;
+the generator, other rule implementations and annotations lie outside
+the manifest.
+
+The mechanism ablations reuse seeds 60--79 and the original
+learner--budget grid. The lexical generator uses two noise levels.
+The fold-count sensitivity analysis uses the first ten seeds of this
+block and BGE-small. Holdout testing uses seeds 20--39 for VMS-LTT
+and the ablation splits for Stack-LTT. On seeds 80--99 we compare
+temperature sharing, alternative stacking rules, robust losses and
+regularization. An auxiliary condition replaces every unverified label
+with a uniformly sampled action. A separate randomized placebo swaps
+the paired correctness outcomes on the holdout. The supplement gives
+the full designs. Descriptive synthetic intervals use 4,000 joint
+seed-cluster bootstrap draws. The primary Holm analysis uses 100,000.
+
+The synthetic Qwen3 SFT runs use QLoRA~\cite{qwen3,dettmers2023qlora},
+four actions and the two 40\% noise settings. VMS-SFT evaluates both
+Qwen3-0.6B and Qwen3-1.7B across both noise settings and the same four
+verification budgets, with ten seeds and three clean folds per seed in
+each cell.
+
+\paragraph{Statistics and comparisons}
+Effects pair the same seeds, splits and budgets. The pooled estimate
+averages paired accuracy differences with equal weight per cell.
+We report pointwise 95\% percentile intervals using 4,000 bootstrap
+draws that resample seed IDs jointly across cells within each
+testbed. The registered comparisons require a lower endpoint above
+zero against GLC in each synthetic grid (H1--H2) and above $-1$
+accuracy point against verified-only in each testbed (H3).
+H4 specifies a descriptive ranking by mean regret on the synthetic grids.
+Regret is the accuracy gap to the best fixed candidate on each
+seed's test set, including verified-only and the shrinkage variants
+(for Stack-LTT and other ensembles, the oracle reference remains the
+best fixed candidate rather than the stack itself).
+Worst-cell regret is the largest cell mean of these gaps.
+
+Other comparisons in the replication seed block, including per-cell
+Holm tests, are exploratory. (The primary synthetic contrast family of
+Section~\ref{sec:holm} instead uses two-sided seed-cluster bootstrap
+$p$-values, because its 48-cell contrasts pool over cells.) They use paired two-sided sign flips
+and adjust across cells per rule and reference within a testbed.
+Table~\ref{tab:holm_families} summarizes the exact Holm multiplicity
+families for every adjusted $p$-value ($p_{\rm H}$) and win/loss count
+reported across the main paper and supplement, including the separate
+eight-cell 0.6B family and the combined 16-cell 0.6B+1.7B archive in the
+secondary SFT analysis.
+With more than 16 nonzero paired differences, the new seed blocks use
+20,000 sign draws and the correction $(b+1)/(B+1)$ for $b$ draws
+at least as extreme as the observation out of $B$. The supplement
+describes the earlier archive and the test-selected comparison with
+full-weight rules. Reused BFCL and MetaTool items mean the pooled
+intervals describe variation across splits and source draws
+conditional on each benchmark.
+
+\input{tables/holm_families}
+
+\paragraph{Matched pairwise robust-loss comparison.}
+On BFCL and MetaTool we used the shared BGE-small names-only scorer,
+seeds 40--44 and $\rho=0.1$. For each query, a linear model scores the
+query--candidate feature pairs and normalizes over its candidate set.
+We minimize $(1-p_y^q)/q$ summed over items, with penalty
+$\lVert w\rVert^2/(2C)$. Five clean folds select $q\in\{0.3,0.7,0.9\}$
+and $C\in\{300,1000\}$ by item-level negative log-likelihood. Held-out
+verified items are removed completely from fold training. Each
+comparator uses the same test items and verification mask.
+
+\paragraph{Synthetic seed blocks.}
+Development and exploratory analyses precede the self-registered repeat
+(40--59). Seeds 60--79 evaluate ablations on the original generator and
+a lexical-noise variant. Seeds 80--99 evaluate additional controls.
+Seeds 100--119 supply the preregistered GCE-library confirmation;
+subsequent L2RW tuning on these seeds is exploratory. A change of seed
+block within a generator does not furnish an independent task.
+
+\paragraph{Human annotation protocol.}
+CIFAR-10N supplies three submitted human labels per CIFAR-10 training
+image and anonymized worker IDs~\cite{wei2022cifarn}. A fixed permutation
+partitions the sampled images into five disjoint blocks. Each contains
+100 clean seed images, 400 adaptation images and 300 held-out images.
+For each adaptation image we draw one of its three recorded responses
+uniformly, retain the corresponding worker ID and reveal the original
+label with probability 0.1. Only seed and verified labels enter the five
+validation folds. Test accuracy uses the original CIFAR-10 labels.
+The fixed 48-dimensional representation consists of RGB means on a
+$4\times4$ spatial grid. The base library contains verified-only,
+uniform training with verified corrections, source shrinkage and GLC.
+The extended library adds six GCE fits. Clean OOF NLL selects
+standalone GCE from $q\in\{0.3,0.7,0.9\}$ and $C\in\{1,10\}$, and L2RW from the same three step sizes as in the synthetic confirmation. This evaluates human image
+labels using inexpensive fixed features.

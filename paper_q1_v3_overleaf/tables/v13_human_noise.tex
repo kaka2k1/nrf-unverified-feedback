@@ -1,0 +1,17 @@
+\begin{table}[!htbp]\centering\small
+\caption{Human annotations on five disjoint CIFAR-10N image blocks. Each test block contains 300 images. Accuracy is in percent. Difference is Stack-Cal minus the listed method in percentage points.}\label{tab:v13_human_noise}
+\begin{tabular}{llrr}
+\toprule
+Testbed & Method & Accuracy & Difference \\
+\midrule
+CIFAR-10N & GCE & 27.53 & 0.93 \\
+CIFAR-10N & GLC & 26.73 & 1.73 \\
+CIFAR-10N & L2RW & 26.27 & 2.20 \\
+CIFAR-10N & Stack-Cal & 28.47 & 0.00 \\
+CIFAR-10N & Stack-Cal + GCE & 28.53 & -0.07 \\
+CIFAR-10N & Uniform & 28.07 & 0.40 \\
+CIFAR-10N & source\_prior@0.5 & 28.00 & 0.47 \\
+CIFAR-10N & verified\_only & 24.73 & 3.73 \\
+\bottomrule
+\end{tabular}
+\end{table}

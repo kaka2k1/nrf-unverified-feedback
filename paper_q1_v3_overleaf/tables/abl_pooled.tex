@@ -1,0 +1,24 @@
+\begin{table}[!htbp]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{2.5pt}
+\caption{Pooled paired accuracy differences (points) with 95\% seed-cluster bootstrap intervals in the ablation and lexical seed blocks (seeds 60--79). Entries are \texttt{Rule $-$ VO} and \texttt{Rule $-$ GLC} (positive values favor the listed rule over VO or GLC). All calibrated-stack lower bounds versus verified-only (VO) exceed the $-1$ point noninferiority threshold.}\label{tab:abl_pooled}
+\begin{tabular}{llrrr}
+\toprule
+Testbed & Rule & Cells & Rule $-$ VO [95\% CI] & Rule $-$ GLC [95\% CI] \\
+\midrule
+K4 & VMS-Stack-Cal & 48 & $+8.05\;[7.19, 8.99]$ & $+0.28\;[0.09, 0.46]$ \\
+K4 & VMS-Stack & 48 & $+7.48\;[6.67, 8.41]$ & $-0.29\;[-0.60, -0.01]$ \\
+K4 & VMS-max & 48 & $+7.36\;[6.55, 8.27]$ & $-0.41\;[-0.60, -0.22]$ \\
+K16 & VMS-Stack-Cal & 48 & $+20.09\;[19.15, 21.13]$ & $+0.51\;[0.32, 0.71]$ \\
+K16 & VMS-Stack & 48 & $+19.54\;[18.59, 20.57]$ & $-0.04\;[-0.29, 0.20]$ \\
+K16 & VMS-max & 48 & $+19.21\;[18.28, 20.21]$ & $-0.37\;[-0.58, -0.17]$ \\
+Lexical K4 & VMS-Stack-Cal & 24 & $+7.31\;[6.31, 8.43]$ & $+0.30\;[0.11, 0.50]$ \\
+Lexical K4 & VMS-Stack & 24 & $+6.90\;[5.97, 8.01]$ & $-0.11\;[-0.45, 0.21]$ \\
+Lexical K4 & VMS-max & 24 & $+6.42\;[5.43, 7.49]$ & $-0.59\;[-0.85, -0.36]$ \\
+Lexical K16 & VMS-Stack-Cal & 24 & $+19.61\;[18.64, 20.75]$ & $+0.39\;[0.14, 0.66]$ \\
+Lexical K16 & VMS-Stack & 24 & $+19.17\;[18.22, 20.22]$ & $-0.05\;[-0.36, 0.28]$ \\
+Lexical K16 & VMS-max & 24 & $+18.65\;[17.74, 19.71]$ & $-0.57\;[-0.86, -0.28]$ \\
+\bottomrule
+\end{tabular}
+\end{table}

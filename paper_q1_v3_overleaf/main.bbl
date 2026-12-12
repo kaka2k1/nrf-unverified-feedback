@@ -1,0 +1,202 @@
+\begin{thebibliography}{10}
+\expandafter\ifx\csname url\endcsname\relax
+  \def\url#1{\texttt{#1}}\fi
+\expandafter\ifx\csname urlprefix\endcsname\relax\def\urlprefix{URL }\fi
+\expandafter\ifx\csname href\endcsname\relax
+  \def\href#1#2{#2} \def\path#1{#1}\fi
+
+\bibitem{patil2024gorilla}
+S.~G. Patil, T.~Zhang, X.~Wang, J.~E. Gonzalez, Gorilla: Large language model connected with massive {APIs}, in: Advances in Neural Information Processing Systems, Vol.~37, 2024.
+
+\bibitem{qin2024toolllm}
+Y.~Qin, S.~Liang, Y.~Ye, K.~Zhu, L.~Yan, Y.~Lu, Y.~Lin, X.~Cong, X.~Tang, B.~Qian, S.~Zhao, L.~Hong, R.~Tian, R.~Xie, J.~Zhou, M.~Gerstein, D.~Li, Z.~Liu, M.~Sun, {ToolLLM}: Facilitating large language models to master 16000+ real-world {APIs}, in: International Conference on Learning Representations, 2024.
+
+\bibitem{song2023survey}
+H.~Song, M.~Kim, D.~Park, Y.~Shin, J.-G. Lee, Learning from noisy labels with deep neural networks: A survey, IEEE Transactions on Neural Networks and Learning Systems 34~(11) (2023) 8135--8153.
+
+\bibitem{hendrycks2018glc}
+D.~Hendrycks, M.~Mazeika, D.~Wilson, K.~Gimpel, \href{https://proceedings.neurips.cc/paper/2018/hash/ad554d8c3b06d6b97ee76a2448bd7913-Abstract.html}{Using trusted data to train deep networks on labels corrupted by severe noise}, in: Advances in Neural Information Processing Systems, Vol.~31, 2018.
+\newline\urlprefix\url{https://proceedings.neurips.cc/paper/2018/hash/ad554d8c3b06d6b97ee76a2448bd7913-Abstract.html}
+
+\bibitem{bfcl}
+S.~G. Patil, H.~Mao, F.~Yan, C.~C.-J. Ji, V.~Suresh, I.~Stoica, J.~E. Gonzalez, \href{https://proceedings.mlr.press/v267/patil25a.html}{The berkeley function calling leaderboard ({BFCL}): From tool use to agentic evaluation of large language models}, in: International Conference on Machine Learning, Vol. 267, 2025, pp. 48371--48392.
+\newline\urlprefix\url{https://proceedings.mlr.press/v267/patil25a.html}
+
+\bibitem{metatool}
+Y.~Huang, J.~Shi, Y.~Li, C.~Fan, S.~Wu, Q.~Zhang, Y.~Liu, P.~Zhou, Y.~Wan, N.~Z. Gong, L.~Sun, \href{https://arxiv.org/abs/2310.03128}{{MetaTool} benchmark for large language models: Deciding whether to use tools and which to use}, in: International Conference on Learning Representations, 2024.
+\newline\urlprefix\url{https://arxiv.org/abs/2310.03128}
+
+\bibitem{angelopoulos2021ltt}
+A.~N. Angelopoulos, S.~Bates, E.~J. Cand{\`e}s, M.~I. Jordan, L.~Lei, \href{https://arxiv.org/abs/2110.01052}{Learn then test: Calibrating predictive algorithms to achieve risk control}, arXiv:2110.01052 (2021).
+\newline\urlprefix\url{https://arxiv.org/abs/2110.01052}
+
+\bibitem{qwen3}
+A.~Yang, et~al., \href{https://arxiv.org/abs/2505.09388}{{Qwen3} technical report}, arXiv:2505.09388 (2025).
+\newline\urlprefix\url{https://arxiv.org/abs/2505.09388}
+
+\bibitem{patrini2017correction}
+G.~Patrini, A.~Rozza, A.~K. Menon, R.~Nock, L.~Qu, Making deep neural networks robust to label noise: A loss correction approach, in: IEEE Conference on Computer Vision and Pattern Recognition, 2017, pp. 2233--2241.
+\newblock \href {https://doi.org/10.1109/CVPR.2017.240} {\path{doi:10.1109/CVPR.2017.240}}.
+
+\bibitem{northcutt2021confident}
+C.~Northcutt, L.~Jiang, I.~Chuang, Confident learning: Estimating uncertainty in dataset labels, Journal of Artificial Intelligence Research 70 (2021) 1373--1411.
+
+\bibitem{veit2017learning}
+A.~Veit, N.~Alldrin, G.~Chechik, I.~Krasin, A.~Gupta, S.~Belongie, Learning from noisy large-scale datasets with minimal supervision, in: IEEE Conference on Computer Vision and Pattern Recognition, 2017.
+
+\bibitem{zhang2018gce}
+Z.~Zhang, M.~R. Sabuncu, \href{https://proceedings.neurips.cc/paper/2018/hash/f2925f97bc13ad2852a7a551802feea0-Abstract.html}{Generalized cross entropy loss for training deep neural networks with noisy labels}, in: Advances in Neural Information Processing Systems, Vol.~31, 2018.
+\newline\urlprefix\url{https://proceedings.neurips.cc/paper/2018/hash/f2925f97bc13ad2852a7a551802feea0-Abstract.html}
+
+\bibitem{wang2019sce}
+Y.~Wang, X.~Ma, Z.~Chen, Y.~Luo, J.~Yi, J.~Bailey, Symmetric cross entropy for robust learning with noisy labels, in: IEEE/CVF International Conference on Computer Vision, 2019, pp. 322--330.
+\newblock \href {https://doi.org/10.1109/ICCV.2019.00041} {\path{doi:10.1109/ICCV.2019.00041}}.
+
+\bibitem{liu2020elr}
+S.~Liu, J.~Niles-Weed, N.~Razavian, C.~Fernandez-Granda, \href{https://proceedings.neurips.cc/paper/2020/hash/ea89621bee7c88b2c5be6681c8ef4906-Abstract.html}{Early-learning regularization prevents memorization of noisy labels}, in: Advances in Neural Information Processing Systems, Vol.~33, 2020, pp. 20331--20342.
+\newline\urlprefix\url{https://proceedings.neurips.cc/paper/2020/hash/ea89621bee7c88b2c5be6681c8ef4906-Abstract.html}
+
+\bibitem{li2020dividemix}
+J.~Li, R.~Socher, S.~C.~H. Hoi, \href{https://openreview.net/forum?id=HJgExaVtwr}{{DivideMix}: Learning with noisy labels as semi-supervised learning}, in: International Conference on Learning Representations, 2020.
+\newline\urlprefix\url{https://openreview.net/forum?id=HJgExaVtwr}
+
+\bibitem{han2018coteaching}
+B.~Han, Q.~Yao, X.~Yu, G.~Niu, M.~Xu, W.~Hu, I.~Tsang, M.~Sugiyama, \href{https://proceedings.neurips.cc/paper/2018/hash/a19744e268754fb0148b017647355b7b-Abstract.html}{Co-teaching: Robust training of deep neural networks with extremely noisy labels}, in: Advances in Neural Information Processing Systems, Vol.~31, 2018.
+\newline\urlprefix\url{https://proceedings.neurips.cc/paper/2018/hash/a19744e268754fb0148b017647355b7b-Abstract.html}
+
+\bibitem{yu2019coteachingplus}
+X.~Yu, B.~Han, J.~Yao, G.~Niu, I.~Tsang, M.~Sugiyama, \href{https://proceedings.mlr.press/v97/yu19b.html}{How does disagreement help generalization against label corruption?}, in: International Conference on Machine Learning, Vol.~97, 2019, pp. 7164--7173.
+\newline\urlprefix\url{https://proceedings.mlr.press/v97/yu19b.html}
+
+\bibitem{ren2018l2rw}
+M.~Ren, W.~Zeng, B.~Yang, R.~Urtasun, \href{https://proceedings.mlr.press/v80/ren18a.html}{Learning to reweight examples for robust deep learning}, in: International Conference on Machine Learning, Vol.~80, 2018, pp. 4334--4343.
+\newline\urlprefix\url{https://proceedings.mlr.press/v80/ren18a.html}
+
+\bibitem{shu2019mwn}
+J.~Shu, Q.~Xie, L.~Yi, Q.~Zhao, S.~Zhou, Z.~Xu, D.~Meng, \href{https://proceedings.neurips.cc/paper/2019/hash/e58cc5ca94270acaceed13bc82dfedf7-Abstract.html}{{Meta-Weight-Net}: Learning an explicit mapping for sample weighting}, in: Advances in Neural Information Processing Systems, Vol.~32, 2019.
+\newline\urlprefix\url{https://proceedings.neurips.cc/paper/2019/hash/e58cc5ca94270acaceed13bc82dfedf7-Abstract.html}
+
+\bibitem{jiang2018mentornet}
+L.~Jiang, Z.~Zhou, T.~Leung, L.-J. Li, L.~Fei-Fei, \href{https://proceedings.mlr.press/v80/jiang18c.html}{{MentorNet}: Learning data-driven curriculum for very deep neural networks on corrupted labels}, in: International Conference on Machine Learning, Vol.~80, 2018, pp. 2304--2313.
+\newline\urlprefix\url{https://proceedings.mlr.press/v80/jiang18c.html}
+
+\bibitem{zheng2021mlc}
+G.~Zheng, A.~H. Awadallah, S.~Dumais, Meta label correction for noisy label learning, Proceedings of the AAAI Conference on Artificial Intelligence 35~(12) (2021) 11053--11061.
+\newblock \href {https://doi.org/10.1609/aaai.v35i12.17319} {\path{doi:10.1609/aaai.v35i12.17319}}.
+
+\bibitem{dudoit2005asymptotics}
+S.~Dudoit, M.~J. van~der Laan, Asymptotics of cross-validated risk estimation in estimator selection and performance assessment, Statistical Methodology 2~(2) (2005) 131--154.
+\newblock \href {https://doi.org/10.1016/j.stamet.2005.02.003} {\path{doi:10.1016/j.stamet.2005.02.003}}.
+
+\bibitem{arlot2010survey}
+S.~Arlot, A.~Celisse, A survey of cross-validation procedures for model selection, Statistics Surveys 4 (2010) 40--79.
+\newblock \href {https://doi.org/10.1214/09-SS054} {\path{doi:10.1214/09-SS054}}.
+
+\bibitem{wolpert1992stacked}
+D.~H. Wolpert, Stacked generalization, Neural Networks 5~(2) (1992) 241--259.
+\newblock \href {https://doi.org/10.1016/S0893-6080(05)80023-1} {\path{doi:10.1016/S0893-6080(05)80023-1}}.
+
+\bibitem{breiman1996stacked}
+L.~Breiman, Stacked regressions, Machine Learning 24 (1996) 49--64.
+\newblock \href {https://doi.org/10.1023/A:1018046112532} {\path{doi:10.1023/A:1018046112532}}.
+
+\bibitem{jacobs1991adaptive}
+R.~A. Jacobs, M.~I. Jordan, S.~J. Nowlan, G.~E. Hinton, Adaptive mixtures of local experts, Neural Computation 3~(1) (1991) 79--87.
+
+\bibitem{vanderlaan2007super}
+M.~J. van~der Laan, E.~C. Polley, A.~E. Hubbard, Super learner, Statistical Applications in Genetics and Molecular Biology 6~(1) (2007) Article 25.
+\newblock \href {https://doi.org/10.2202/1544-6115.1309} {\path{doi:10.2202/1544-6115.1309}}.
+
+\bibitem{yao2018stacking}
+Y.~Yao, A.~Vehtari, D.~Simpson, A.~Gelman, Using stacking to average bayesian predictive distributions, Bayesian Analysis 13~(3) (2018) 917--1007.
+\newblock \href {https://doi.org/10.1214/17-BA1091} {\path{doi:10.1214/17-BA1091}}.
+
+\bibitem{guo2017calibration}
+C.~Guo, G.~Pleiss, Y.~Sun, K.~Q. Weinberger, \href{https://proceedings.mlr.press/v70/guo17a.html}{On calibration of modern neural networks}, in: Proceedings of the 34th International Conference on Machine Learning, Vol.~70 of Proceedings of Machine Learning Research, 2017, pp. 1321--1330.
+\newline\urlprefix\url{https://proceedings.mlr.press/v70/guo17a.html}
+
+\bibitem{hinton2015distilling}
+G.~Hinton, O.~Vinyals, J.~Dean, Distilling the knowledge in a neural network, arXiv preprint arXiv:1503.02531 (2015).
+
+\bibitem{niculescumizil2005predicting}
+A.~Niculescu-Mizil, R.~Caruana, Predicting good probabilities with supervised learning, in: Proceedings of the 22nd International Conference on Machine Learning, 2005, pp. 625--632.
+
+\bibitem{kull2019dirichlet}
+M.~Kull, M.~Perello-Nieto, M.~K{\"a}ngsepp, T.~Silva~Filho, H.~Song, P.~Flach, Beyond temperature scaling: Obtaining well-calibrated multi-class probabilities with dirichlet calibration, in: Advances in Neural Information Processing Systems, Vol.~32, 2019.
+
+\bibitem{lakshminarayanan2017ensembles}
+B.~Lakshminarayanan, A.~Pritzel, C.~Blundell, Simple and scalable predictive uncertainty estimation using deep ensembles, in: Advances in Neural Information Processing Systems, Vol.~30, 2017, pp. 6402--6413.
+
+\bibitem{dawid1979maximum}
+A.~P. Dawid, A.~M. Skene, Maximum likelihood estimation of observer error-rates using the {EM} algorithm, Journal of the Royal Statistical Society: Series C (Applied Statistics) 28~(1) (1979) 20--28.
+\newblock \href {https://doi.org/10.2307/2346806} {\path{doi:10.2307/2346806}}.
+
+\bibitem{raykar2010learning}
+V.~C. Raykar, S.~Yu, L.~H. Zhao, G.~H. Valadez, C.~Florin, L.~Bogoni, L.~Moy, \href{https://www.jmlr.org/papers/v11/raykar10a.html}{Learning from crowds}, Journal of Machine Learning Research 11 (2010) 1297--1322.
+\newline\urlprefix\url{https://www.jmlr.org/papers/v11/raykar10a.html}
+
+\bibitem{hovy2013mace}
+D.~Hovy, T.~Berg-Kirkpatrick, A.~Vaswani, E.~Hovy, \href{https://aclanthology.org/N13-1132/}{Learning whom to trust with {MACE}}, in: Proceedings of NAACL-HLT, 2013, pp. 1120--1130.
+\newline\urlprefix\url{https://aclanthology.org/N13-1132/}
+
+\bibitem{rodrigues2018crowds}
+F.~Rodrigues, F.~Pereira, Deep learning from crowds, in: AAAI Conference on Artificial Intelligence, Vol.~32, 2018.
+\newblock \href {https://doi.org/10.1609/aaai.v32i1.11506} {\path{doi:10.1609/aaai.v32i1.11506}}.
+
+\bibitem{li2019instance}
+M.~Li, A.~Fahlstr{\"o}m~Myrman, T.~Mu, S.~Ananiadou, Modelling instance-level annotator reliability for natural language labelling tasks, in: Proceedings of NAACL-HLT, 2019, pp. 2873--2883.
+\newblock \href {https://doi.org/10.18653/v1/N19-1295} {\path{doi:10.18653/v1/N19-1295}}.
+
+\bibitem{ratner2017snorkel}
+A.~Ratner, S.~H. Bach, H.~Ehrenberg, J.~Fries, S.~Wu, C.~R{\'e}, {Snorkel}: Rapid training data creation with weak supervision, Proceedings of the VLDB Endowment 11~(3) (2017) 269--282.
+\newblock \href {https://doi.org/10.14778/3157794.3157797} {\path{doi:10.14778/3157794.3157797}}.
+
+\bibitem{angelopoulos2023ppi}
+A.~N. Angelopoulos, S.~Bates, C.~Fannjiang, M.~I. Jordan, T.~Zrnic, Prediction-powered inference, Science 382~(6671) (2023) 669--674.
+\newblock \href {https://doi.org/10.1126/science.adi6000} {\path{doi:10.1126/science.adi6000}}.
+
+\bibitem{angelopoulos2023ppiplus}
+A.~N. Angelopoulos, J.~C. Duchi, T.~Zrnic, \href{https://arxiv.org/abs/2311.01453}{{PPI++}: Efficient prediction-powered inference}, arXiv:2311.01453 (2023).
+\newline\urlprefix\url{https://arxiv.org/abs/2311.01453}
+
+\bibitem{rafailov2023dpo}
+R.~Rafailov, A.~Sharma, E.~Mitchell, C.~D. Manning, S.~Ermon, C.~Finn, \href{https://proceedings.neurips.cc/paper_files/paper/2023/hash/a85b405ed65c6477a4fe8302b5e06ce7-Abstract-Conference.html}{Direct preference optimization: Your language model is secretly a reward model}, in: Advances in Neural Information Processing Systems, Vol.~36, 2023.
+\newline\urlprefix\url{https://proceedings.neurips.cc/paper_files/paper/2023/hash/a85b405ed65c6477a4fe8302b5e06ce7-Abstract-Conference.html}
+
+\bibitem{chowdhury2024rdpo}
+S.~Ray~Chowdhury, A.~Kini, N.~Natarajan, \href{https://proceedings.mlr.press/v235/ray-chowdhury24a.html}{Provably robust {DPO}: Aligning language models with noisy feedback}, in: International Conference on Machine Learning, Vol. 235, 2024, pp. 42258--42274.
+\newline\urlprefix\url{https://proceedings.mlr.press/v235/ray-chowdhury24a.html}
+
+\bibitem{mitchell2023cdpo}
+E.~Mitchell, \href{https://ericmitchell.ai/cdpo.pdf}{Conservative {DPO} ({DPO} with noisy preferences)}, Technical note, version 1.1 (2023).
+\newline\urlprefix\url{https://ericmitchell.ai/cdpo.pdf}
+
+\bibitem{liang2025ropo}
+X.~Liang, C.~Chen, S.~Qiu, J.~Wang, Y.~Wu, Z.~Fu, H.~Chen, F.~Wu, J.~Ye, \href{https://proceedings.mlr.press/v267/liang25d.html}{{ROPO}: Robust preference optimization for large language models}, in: International Conference on Machine Learning, Vol. 267, 2025, pp. 37131--37161.
+\newline\urlprefix\url{https://proceedings.mlr.press/v267/liang25d.html}
+
+\bibitem{huang2026rgpo}
+J.~Huang, R.~Zong, Y.~Feng, L.~Ma, L.~Shang, Y.~Zhang, \href{https://proceedings.mlr.press/v306/huang26co.html}{Reliability-aware {LLM} alignment from inconsistent human feedback}, in: International Conference on Machine Learning, Vol. 306, 2026, pp. 48601--48620.
+\newline\urlprefix\url{https://proceedings.mlr.press/v306/huang26co.html}
+
+\bibitem{vanderlaan2006epsilon}
+M.~J. van~der Laan, S.~Dudoit, A.~W. van~der Vaart, The cross-validated adaptive epsilon-net estimator, Statistics \& Decisions 24~(3) (2006) 373--395.
+\newblock \href {https://doi.org/10.1524/stnd.2006.24.3.373} {\path{doi:10.1524/stnd.2006.24.3.373}}.
+
+\bibitem{bengio2004variance}
+Y.~Bengio, Y.~Grandvalet, \href{https://www.jmlr.org/papers/v5/grandvalet04a.html}{No unbiased estimator of the variance of {K}-fold cross-validation}, Journal of Machine Learning Research 5 (2004) 1089--1105.
+\newline\urlprefix\url{https://www.jmlr.org/papers/v5/grandvalet04a.html}
+
+\bibitem{bge}
+S.~Xiao, Z.~Liu, P.~Zhang, N.~Muennighoff, D.~Lian, J.-Y. Nie, {C-Pack}: Packed resources for general chinese embeddings, in: ACM SIGIR Conference on Research and Development in Information Retrieval, 2024, pp. 641--649.
+\newblock \href {https://doi.org/10.1145/3626772.3657878} {\path{doi:10.1145/3626772.3657878}}.
+
+\bibitem{dettmers2023qlora}
+T.~Dettmers, A.~Pagnoni, A.~Holtzman, L.~Zettlemoyer, \href{https://proceedings.neurips.cc/paper_files/paper/2023/hash/1feb87871436031bdc0f2beaa62a049b-Abstract.html}{{QLoRA}: Efficient finetuning of quantized {LLMs}}, in: Advances in Neural Information Processing Systems, Vol.~36, 2023.
+\newline\urlprefix\url{https://proceedings.neurips.cc/paper_files/paper/2023/hash/1feb87871436031bdc0f2beaa62a049b-Abstract.html}
+
+\bibitem{wei2022cifarn}
+J.~Wei, Z.~Zhu, H.~Cheng, T.~Liu, G.~Niu, Y.~Liu, \href{https://openreview.net/forum?id=TBWA6PLJZQm}{Learning with noisy labels revisited: A study using real-world human annotations}, in: International Conference on Learning Representations, 2022.
+\newline\urlprefix\url{https://openreview.net/forum?id=TBWA6PLJZQm}
+
+\end{thebibliography}

@@ -1,0 +1,28 @@
+\begin{table}[!htbp]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{2.5pt}
+\caption{Archived QLoRA SFT grid, 10 paired seeds per cell. Verified-only is accuracy in percent. Other entries are paired differences in points. Arch. counts reused seed blocks. The last column is the smallest adjusted $p$ in that row, from the original family of 48 comparisons. A dash indicates that verifier-corrected was outside the matched SFT roster.}\label{tab:sft}
+\begin{tabular}{llrrrrrrrrr}
+\toprule
+Size & Noise & $\rho$ & $m$ & Arch. & Verified & Corr. & Source & Ctx & CA & $p_{\rm H}$ \\
+\midrule
+0.6B & context & 0.02 & 8--21 & 5 & 88.30 & \textemdash & -10.38 & -4.54 & -2.56 & 0.094 \\
+0.6B & context & 0.05 & 21--36 & 5 & 88.70 & \textemdash & -6.26 & -5.38 & -1.96 & 0.094 \\
+0.6B & context & 0.1 & 47--70 & 0 & 91.20 & \textemdash & -1.86 & -0.22 & +0.10 & 1.000 \\
+0.6B & context & 0.25 & 138--180 & 0 & 93.00 & \textemdash & -1.20 & -0.28 & +0.84 & 1.000 \\
+0.6B & source & 0.02 & 8--22 & 5 & 87.90 & \textemdash & -5.98 & -6.72 & -2.72 & 0.320 \\
+0.6B & source & 0.05 & 20--38 & 5 & 88.56 & \textemdash & -4.78 & -5.36 & -2.90 & 0.094 \\
+0.6B & source & 0.1 & 47--72 & 0 & 91.52 & \textemdash & -1.08 & -0.90 & +0.54 & 1.000 \\
+0.6B & source & 0.25 & 133--181 & 0 & 94.04 & \textemdash & -1.08 & -1.20 & +0.16 & 1.000 \\
+1.7B & context & 0.02 & 8--21 & 0 & 88.36 & \textemdash & -6.14 & -0.68 & -1.94 & 0.598 \\
+1.7B & context & 0.05 & 21--36 & 0 & 88.80 & \textemdash & -3.30 & -2.82 & -3.28 & 0.172 \\
+1.7B & context & 0.1 & 47--70 & 0 & 91.16 & \textemdash & -1.24 & +0.22 & -0.18 & 1.000 \\
+1.7B & context & 0.25 & 138--180 & 0 & 93.26 & \textemdash & -1.90 & -0.28 & -0.76 & 0.172 \\
+1.7B & source & 0.02 & 8--22 & 0 & 89.22 & \textemdash & -2.92 & -3.44 & -3.48 & 0.094 \\
+1.7B & source & 0.05 & 20--38 & 0 & 89.34 & \textemdash & -3.02 & -3.24 & -2.88 & 0.598 \\
+1.7B & source & 0.1 & 47--72 & 0 & 91.64 & \textemdash & -0.12 & -0.02 & -0.20 & 1.000 \\
+1.7B & source & 0.25 & 133--181 & 0 & 93.66 & \textemdash & -0.36 & -0.16 & -1.40 & 1.000 \\
+\bottomrule
+\end{tabular}
+\end{table}

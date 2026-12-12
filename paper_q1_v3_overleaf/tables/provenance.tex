@@ -1,0 +1,57 @@
+\begin{table}[!htbp]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{2.4pt}
+\caption{Data and script provenance mapping every table, figure, and inline contrast family in the main paper and supplement to its source result files and generating scripts.}\label{tab:provenance}
+\begin{tabular}{>{\raggedright\arraybackslash}p{3.1cm}>{\raggedright\arraybackslash}p{6.6cm}>{\raggedright\arraybackslash}p{5.0cm}}
+\toprule
+Table / Figure / Metric & Source data file(s) & Experiment / Table script(s) \\
+\midrule
+\multicolumn{3}{l}{\emph{Main paper}} \\
+\texttt{fig:delta\_vs\_rho} & \nolinkurl{results/vms5_k{4,16}/raw.csv} & \nolinkurl{vms3_cpu.py}; \nolinkurl{scripts/make_delta_vs_rho.py} \\
+\texttt{tab:holm\_families} & \nolinkurl{results/{vms2,vms5,vms_ltt,abl,abl_lex,vms_sft,v2_wp3a,v3_dpo,q1_a1}/*} & \nolinkurl{scripts/make_v3_tables.py} \\
+\texttt{tab:stack\_pooled} & \nolinkurl{results/vms{4,5}_{k4,k16,bfcl,metatool}/pooled.csv} & \nolinkurl{scripts/vms_pooled.py}; \nolinkurl{scripts/make_v3_tables.py} \\
+\texttt{tab:vms5\_regret} & \nolinkurl{results/vms5_{k4,k16,bfcl,metatool}/raw.csv} & \nolinkurl{vms3_cpu.py}; \nolinkurl{vms3_real.py}; \nolinkurl{scripts/make_v3_tables.py} \\
+\texttt{tab:abl\_regret} & \nolinkurl{results/abl_{k4,k16,lex_k4,lex_k16}/raw.csv} & \nolinkurl{vms_ablate_cpu.py}; \nolinkurl{scripts/make_v3_tables.py} \\
+\texttt{tab:abl\_contrasts} & \nolinkurl{results/abl_*/pooled.csv}; \nolinkurl{results/contrast_ci_abl.csv} & \nolinkurl{vms_ablate_cpu.py}; \nolinkurl{scripts/vms_pooled.py}; \nolinkurl{scripts/contrast_ci.py} \\
+\texttt{tab:abl\_breakdown} & \nolinkurl{results/{vms5,abl,abl_lex}_{k4,k16}/raw.csv} & \nolinkurl{vms3_cpu.py}; \nolinkurl{vms_ablate_cpu.py}; \nolinkurl{scripts/make_v3_tables.py} \\
+\texttt{tab:mech\_tests} & \nolinkurl{results/mech_k{4,16}/raw.csv}; \nolinkurl{results/contrast_ci_mech_k{4,16}.csv} & \nolinkurl{vms_mech_cpu.py}; \nolinkurl{vms_ctrl_cpu.py}; \nolinkurl{scripts/contrast_ci.py} \\
+\texttt{tab:holm\_primary} & \nolinkurl{results/{glob,ctrl,ctrl2,ctrl3}_k{4,16}/raw.csv}; \nolinkurl{results/v13_holm/holm_family.csv} & \nolinkurl{scripts/holm_family.py}; \nolinkurl{scripts/make_holm_table.py} \\
+\texttt{tab:confirm} & \nolinkurl{results/ctrl4_k{4,16}/raw.csv}; \nolinkurl{results/ctrl4_{primary,secondary}.csv}; \nolinkurl{docs/prereg_v12_confirm.{md,sha256}} & \nolinkurl{vms_ctrl4_cpu.py}; \nolinkurl{results/ctrl4_analyze.py} \\
+\texttt{tab:fresh\_baselines} & \nolinkurl{results/glob_k{4,16}/raw.csv}; \nolinkurl{results/contrast_ci_glob_k{4,16}.csv}; control rows: \nolinkurl{results/ctrl_k{4,16}/raw.csv}; \nolinkurl{results/contrast_ci_ctrl.csv}; \nolinkurl{results/ctrl_regret.py}; round 2: \nolinkurl{results/ctrl2_k{4,16}/raw.csv}; \nolinkurl{results/ctrl2_{contrast,gcefixed}.csv}; \nolinkurl{results/ctrl2_summary.txt}; round 3: \nolinkurl{results/ctrl3_k{4,16}/raw.csv}; \nolinkurl{results/ctrl3_contrast{,_b}.csv}; \nolinkurl{results/ctrl3_analyze.py} & \nolinkurl{vms_glob_cpu.py}; \nolinkurl{vms_ctrl_cpu.py}; \nolinkurl{vms_ctrl2_cpu.py}; \nolinkurl{vms_ctrl3_cpu.py}; \nolinkurl{scripts/k16_merge.py}; \nolinkurl{scripts/contrast_ci.py} \\
+\texttt{tab:sft\_dpo\_summary} & \nolinkurl{results/vms_sft{06,17}/pooled.csv}; \nolinkurl{results/vms_sft/{raw,cells}.csv}; \nolinkurl{results/v3_dpo/summary.csv} & \nolinkurl{vms_sft.py}; \nolinkurl{v3_dpo.py}; \nolinkurl{scripts/make_v3_tables.py} \\
+\midrule
+Matched real GCE, 40--44 & \nolinkurl{results/v13_real_gce/} & \nolinkurl{vms_real_gce_cpu.py} \\
+Human-noise CIFAR-10N, 1301--1305 & \nolinkurl{results/v13_human_noise/} & \nolinkurl{vms_human_noise_cpu.py}; \nolinkurl{scripts/v13_tables.py} \\
+Historical paired contrasts & \nolinkurl{results/v13_contrasts/contrasts.csv} & \nolinkurl{scripts/v13_sign_archive.py} \\
+\bottomrule
+\end{tabular}
+\end{table}
+\begin{table}[!htbp]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{2.4pt}
+\caption{Supplementary analyses and their source files.}\label{tab:provenance_supp}
+\begin{tabular}{>{\raggedright\arraybackslash}p{3.1cm}>{\raggedright\arraybackslash}p{6.6cm}>{\raggedright\arraybackslash}p{5.0cm}}
+\toprule
+Table / Figure / Metric & Source data file(s) & Experiment / Table script(s) \\
+\midrule
+\multicolumn{3}{l}{\emph{Supplementary material}} \\
+\texttt{tab:ltt\_results} & \nolinkurl{results/{vms_ltt,abl_lex,mech,lttnull}_k{4,16}/raw.csv}; \nolinkurl{results/{mech,lttnull}_summary.txt}; placebo: \nolinkurl{results/ctrl_ltt_k4/raw.csv}; \nolinkurl{results/ctrl_summary.txt} & \nolinkurl{vms_ltt_cpu.py}; \nolinkurl{vms_mech_cpu.py}; \nolinkurl{vms_glob_cpu.py}; \nolinkurl{vms_ctrl_cpu.py} \\
+Uninformative feedback CIs & \nolinkurl{results/contrast_ci_lttnull.csv}; \nolinkurl{results/lttnull_summary.txt} & \nolinkurl{vms_glob_cpu.py}; \nolinkurl{scripts/contrast_ci.py} \\
+\texttt{fig:value\_map}; \texttt{tab:fixed\_map}; \texttt{tab:fixed\_v2\_*}; \texttt{tab:curve\_v2\_*}; \texttt{tab:pooled} & \nolinkurl{results/v2_{synth_k4,synth_k16,bfcl,metatool}/raw_results.csv}; \nolinkurl{results/v2_meta/pooled.csv} & \nolinkurl{q1_e4_cpu.py}; \nolinkurl{scripts/q1_v2_stats.py}; \nolinkurl{scripts/make_v3_tables.py} \\
+\texttt{tab:sources} & \nolinkurl{results/v2_strong/{bfcl,metatool}/{uniform,half}/raw_results.csv} & \nolinkurl{q1_e4_cpu.py}; \nolinkurl{scripts/make_v3_tables.py} \\
+\texttt{tab:exchange\_examples} & \nolinkurl{results/v2_{synth_k4,synth_k16,bfcl,metatool}/exchange_rates.csv} & \nolinkurl{scripts/q1_v2_stats.py}; \nolinkurl{scripts/make_v3_tables.py} \\
+\texttt{tab:vms\_summary}; \texttt{tab:vms\_budget}; \texttt{tab:arms\_vms2\_*}; \texttt{tab:real\_vms\_intervals} & \nolinkurl{results/vms2_{k4,k16,bfcl,metatool}/{raw,cells}.csv} & \nolinkurl{vms_cpu.py}; \nolinkurl{vms_real.py}; \nolinkurl{scripts/vms_analyze.py}; \nolinkurl{scripts/make_v3_tables.py} \\
+\texttt{tab:vms3\_regret}; \texttt{tab:vms4\_regret}; \texttt{tab:vms5\_cells} & \nolinkurl{results/vms{3,4}_*/raw.csv}; \nolinkurl{results/vms5_*/cells.csv} & \nolinkurl{vms3_cpu.py}; \nolinkurl{vms3_real.py}; \nolinkurl{scripts/vms_analyze.py}; \nolinkurl{scripts/make_v3_tables.py} \\
+\texttt{tab:abl\_pooled}; \texttt{tab:abl\_breakdown\_ci}; \texttt{tab:abl\_kfold}; \texttt{tab:temp\_summary}; \texttt{fig:temp\_hist} & \nolinkurl{results/abl_*/{raw,pooled}.csv}; \nolinkurl{results/abl_k4_kf{3,10}/raw.csv}; \nolinkurl{results/contrast_ci_abl_cells.csv} & \nolinkurl{vms_ablate_cpu.py}; \nolinkurl{scripts/contrast_ci.py}; \nolinkurl{scripts/make_temp_hist.py}; \nolinkurl{scripts/make_v3_tables.py} \\
+\texttt{tab:glob\_real} & \nolinkurl{results/glob_{bfcl,metatool}/raw.csv}; \nolinkurl{results/glob_real_summary.txt} & \nolinkurl{vms_glob_real.py} \\
+\texttt{tab:glob\_synth}; \texttt{tab:glob\_breakdown\_ci} & \nolinkurl{results/glob_k{4,16}/raw.csv}; \nolinkurl{results/contrast_ci_glob_k{4,16}{,_cells}.csv}; control rows: \nolinkurl{results/ctrl_k{4,16}/raw.csv}; \nolinkurl{results/contrast_ci_ctrl{,_cells}.csv}; \nolinkurl{results/ctrl2_k{4,16}/raw.csv}; \nolinkurl{results/ctrl2_contrast{,_cells}.csv}; vocabulary ablation: \nolinkurl{results/ctrl2_sv_k{4,16}/raw.csv} & \nolinkurl{vms_glob_cpu.py}; \nolinkurl{vms_ctrl_cpu.py}; \nolinkurl{vms_ctrl2_cpu.py}; \nolinkurl{scripts/k16_merge.py}; \nolinkurl{scripts/contrast_ci.py} \\
+\texttt{tab:mech\_breakdown\_ci} & \nolinkurl{results/contrast_ci_mech_k{4,16}_cells.csv} & \nolinkurl{vms_mech_cpu.py}; \nolinkurl{scripts/contrast_ci.py} \\
+\texttt{tab:sft}; \texttt{tab:anchor}; \texttt{tab:sft\_vms}; \texttt{tab:sft\_vms\_17}; \texttt{tab:sft\_regret} & \nolinkurl{results/q1_gpu/context/0/results.jsonl}; \nolinkurl{results/v2_wp3a/*}; \nolinkurl{results/vms_sft{,06,17}/*} & \nolinkurl{scripts/v2_gpu.py}; \nolinkurl{vms_sft.py}; \nolinkurl{scripts/vms_sft_analyze.py}; \nolinkurl{scripts/make_v3_tables.py} \\
+\texttt{tab:dpo\_v3}; \texttt{tab:dpo\_old} & \nolinkurl{results/v3_dpo/summary.csv}; \nolinkurl{results/v2_wp3c/*/results.jsonl} & \nolinkurl{v3_dpo.py}; \nolinkurl{v2_dpo.py}; \nolinkurl{scripts/dpo3_analyze.py}; \nolinkurl{scripts/make_v3_tables.py} \\
+\texttt{tab:active}; \texttt{tab:online} & \nolinkurl{results/q1_a1/acc_vs_random.csv}; \nolinkurl{results/q1_e3/{summary,raw_results}.csv} & \nolinkurl{q1_a1_cpu.py}; \nolinkurl{q1_e3_cpu.py}; \nolinkurl{scripts/make_v3_tables.py} \\
+Replication SHA-256 manifest & \nolinkurl{results/prereg_stack_cal.sha256} & \nolinkurl{vms3_cpu.py}; \nolinkurl{vms3_real.py}; \nolinkurl{nrf/glc.py}; \nolinkurl{scripts/vms_pooled.py}; \nolinkurl{scripts/vms_analyze.py} \\
+\bottomrule
+\end{tabular}
+\end{table}

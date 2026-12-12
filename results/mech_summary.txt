@@ -1,0 +1,18 @@
+Mon Dec  7 05:15:13 PM +07 2026 v10 real DONE
+Tue Dec  8 01:20:26 AM +07 2026 mech DONE
+mech_k4
+        glc  vms_max  vms_stack_cal  abl_global_T  mech_wvote  mech_topk_cv  mech_topk_vote  mech_accstack  mech_shrinkw  ltt_full_h0.2  ltt_full_h0.3  ltt_full_h0.5  ltt_tested_h0.2  ltt_tested_h0.3  ltt_tested_h0.5  verified_only
+mean   0.98     1.39           0.70          0.73        0.94          1.03            1.19           0.77          0.71           5.56           4.39           1.59             7.56             6.65             4.64           8.75
+worst  2.10     2.43           1.34          1.23        1.90          1.62            1.81           1.27          1.34          10.30          10.11           3.56            12.70            13.32             8.00          21.27
+  h=0.2 pass 0.304 false-switch full 0.0042 tested 0.0000
+  h=0.3 pass 0.449 false-switch full 0.0052 tested 0.0000
+  h=0.5 pass 0.801 false-switch full 0.0052 tested 0.0021
+mech_k16
+        glc  vms_max  vms_stack_cal  abl_global_T  mech_wvote  mech_topk_cv  mech_topk_vote  mech_accstack  mech_shrinkw  ltt_full_h0.2  ltt_full_h0.3  ltt_full_h0.5  ltt_tested_h0.2  ltt_tested_h0.3  ltt_tested_h0.5  verified_only
+mean   0.85     1.23           0.34          0.25        0.71          0.58            0.85           0.39          0.33           2.96           0.86           0.40             4.51             2.67             3.45          20.43
+worst  2.52     2.53           0.79          0.75        1.53          1.08            1.48           0.82          0.82          10.15           4.26           1.37            13.00             6.27             6.22          35.57
+  h=0.2 pass 0.841 false-switch full 0.0000 tested 0.0000
+  h=0.3 pass 0.964 false-switch full 0.0000 tested 0.0000
+  h=0.5 pass 0.997 false-switch full 0.0000 tested 0.0000
+
+[exited with code 0]

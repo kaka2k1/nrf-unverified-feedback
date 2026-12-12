@@ -27,7 +27,26 @@ from __future__ import annotations
 import numpy as np
 import pandas as pd
 
-from .reliability import crowd_posterior
+from .reliability import crowd_posterior, eb_context_reliability
+
+
+def crossfit_reliability_features(obs, fit_score, rng_seed):
+    """Score both verified and unverified rows with models fitted on the opposite fold."""
+    yf = obs.y_fb.to_numpy()
+    ver = obs.verified.to_numpy().astype(bool)
+    labels = np.where(ver, obs.y_ver.to_numpy(), yf)
+    fold = np.random.default_rng(rng_seed).permutation(len(obs)) % 2
+    features = np.empty((len(obs), 2))
+    for held in (0, 1):
+        train = np.flatnonzero(fold != held)
+        test = np.flatnonzero(fold == held)
+        if not len(test):
+            continue
+        features[test, 0] = fit_score(train, labels[train], np.ones(len(train)), test, yf[test])
+        # Keep the held-out sources/contexts available for prediction while masking all their outcomes.
+        split_obs = obs.assign(verified=ver & (fold != held), y_ver=np.where(fold != held, obs.y_ver, -1))
+        features[test, 1] = eb_context_reliability(split_obs)[0][test]
+    return features
 
 
 def _class_prior(obs, K):

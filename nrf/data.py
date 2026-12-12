@@ -1,7 +1,7 @@
 """Synthetic tool-calling benchmark with noisy, partially verified corrective feedback.
 
 Each example is a natural-language request inside one API family (domain). The agent must pick one
-of four tools of that family: <domain>.{search,create,update,delete}_<entity>.
+of the tools of that family (four by default or sixteen in the expanded benchmark).
 
 Splits (group split by API family, re-drawn per seed):
   seed       small clean set (train families)            -> trusted, weight 1
@@ -27,6 +27,20 @@ import numpy as np
 import pandas as pd
 
 VERBS = ["search", "create", "update", "delete"]
+EXTRA_ACTIONS = {
+    "archive": ["archive", "put into long-term storage", "move out of active records"],
+    "restore": ["restore", "bring back from storage", "reactivate"],
+    "duplicate": ["duplicate", "make a copy of", "clone"],
+    "share": ["share", "grant Lan access to", "make available to Lan"],
+    "unshare": ["unshare", "revoke Lan's access to", "stop sharing"],
+    "export": ["export", "download a CSV of", "dump to a file"],
+    "validate": ["validate", "check the format of", "run a schema check on"],
+    "approve": ["approve", "sign off on", "authorise"],
+    "reject": ["reject", "decline", "deny approval for"],
+    "lock": ["lock", "make read-only", "prevent edits to"],
+    "unlock": ["unlock", "make editable again", "allow changes to"],
+    "audit": ["audit", "show the change history of", "review the activity log for"],
+}
 
 # domain -> (entity, fields, values, domain-specific phrasings per verb)
 DOMAINS = {
@@ -129,9 +143,9 @@ NAMES = ["Alice Tran", "Bao Nguyen", "Chi Le", "Dung Pham", "Hai Vo", "Khanh Do"
          "Order 7781", "Kim Hoang", "Son Lam", "Trang Duong"]
 
 
-def tool_names(domain: str) -> list[str]:
+def tool_names(domain: str, n_labels: int = 4) -> list[str]:
     ent = DOMAINS[domain][0]
-    return [f"{domain}.{v}_{ent}" for v in VERBS]
+    return [f"{domain}.{v}_{ent}" for v in [*VERBS, *EXTRA_ACTIONS][:n_labels]]
 
 
 def _pick(rng, pool):
@@ -162,9 +176,23 @@ def _make_example(rng, domain, verb, lex_p, p_hard=0.1, p_domain=0.15, p_generic
     return dict(domain=domain, text=text, y_true=VERBS.index(verb))
 
 
-def _sample(rng, domains, n, lex_p, **kw):
-    rows = [_make_example(rng, domains[rng.integers(len(domains))], VERBS[rng.integers(4)], lex_p, **kw)
-            for _ in range(n)]
+def _sample(rng, domains, n, lex_p, actions):
+    rows = []
+    for _ in range(n):
+        domain = domains[rng.integers(len(domains))]
+        label = rng.integers(len(actions))
+        verb = actions[label]
+        if label < len(VERBS):
+            rows.append(_make_example(rng, domain, verb, lex_p))
+            continue
+        ent = DOMAINS[domain][0]
+        name = _pick(rng, NAMES)
+        vp = rng.choice(EXTRA_ACTIONS[verb], p=lex_p[verb])
+        text = f"{_pick(rng, PRE)}{vp} the {ent} record for {name}{_pick(rng, SUF)}".format(N2=_pick(rng, NAMES))
+        text = text[0].upper() + text[1:]
+        if rng.random() < 0.15:
+            text += _pick(rng, DISTRACT)
+        rows.append(dict(domain=domain, text=text, y_true=label))
     return pd.DataFrame(rows)
 
 
@@ -177,6 +205,8 @@ def _apply_policy(df, policy):
     y = surf.copy()
     for i, d in enumerate(df.domain):
         rule = POLICIES[policy.get(d, "none")]
+        if surf[i] >= len(VERBS):
+            continue
         v = VERBS[surf[i]]
         if v in rule:
             y[i] = VERBS.index(rule[v])
@@ -218,17 +248,21 @@ def _cell_error_rates(rng, noise_type, noise, n_sources, train_domains, n_weak=3
 def make_benchmark(seed: int, noise: float = 0.4, noise_type: str = "context", verify_rate: float = 0.25,
                    n_seed: int = 80, n_adapt: int = 640, n_test_seen: int = 300, n_test_held: int = 200,
                    n_sources: int = 6, n_heldout_domains: int = 4, systematic: float = 0.8,
-                   use_policies: bool = True) -> dict:
+                   use_policies: bool = True, n_labels: int = 4) -> dict:
+    if n_labels not in (4, 16):
+        raise ValueError("n_labels must be 4 or 16")
+    actions = [*VERBS, *EXTRA_ACTIONS][:n_labels]
     rng = np.random.default_rng(seed)
     doms = list(DOMAINS)
     rng.shuffle(doms)
     held, train_d = doms[:n_heldout_domains], doms[n_heldout_domains:]
-    lex_p = {v: _zipf_probs(rng, len(LEXICON[v])) for v in VERBS}
+    phrases = LEXICON | EXTRA_ACTIONS
+    lex_p = {v: _zipf_probs(rng, len(phrases[v])) for v in actions}
 
-    seed_df = _sample(rng, train_d, n_seed, lex_p)
-    adapt = _sample(rng, train_d, n_adapt, lex_p)
-    test_seen = _sample(rng, train_d, n_test_seen, lex_p)
-    test_held = _sample(rng, held, n_test_held, lex_p)
+    seed_df = _sample(rng, train_d, n_seed, lex_p, actions)
+    adapt = _sample(rng, train_d, n_adapt, lex_p, actions)
+    test_seen = _sample(rng, train_d, n_test_seen, lex_p, actions)
+    test_held = _sample(rng, held, n_test_held, lex_p, actions)
     names = list(POLICIES)
     policy = ({d: names[rng.integers(len(names))] for d in train_d} if use_policies else {})
     for df in (seed_df, adapt, test_seen, test_held):
@@ -236,8 +270,8 @@ def make_benchmark(seed: int, noise: float = 0.4, noise_type: str = "context", v
 
     err = _cell_error_rates(rng, noise_type, noise, n_sources, train_d)
     # systematic confusion per (source, domain, true verb): the wrong label an annotator tends to give
-    confuse = {(s, d, v): int(rng.choice([u for u in range(4) if u != v]))
-               for s in range(n_sources) for d in train_d for v in range(4)}
+    confuse = {(s, d, v): int(rng.choice([u for u in range(n_labels) if u != v]))
+               for s in range(n_sources) for d in train_d for v in range(n_labels)}
     src = rng.integers(n_sources, size=n_adapt)
     y_fb = adapt.y_true.to_numpy().copy()
     for i in range(n_adapt):
@@ -246,7 +280,7 @@ def make_benchmark(seed: int, noise: float = 0.4, noise_type: str = "context", v
             if noise_type != "uniform" and rng.random() < systematic:
                 y_fb[i] = confuse[(s, d, v)]
             else:
-                y_fb[i] = int(rng.choice([u for u in range(4) if u != v]))
+                y_fb[i] = int(rng.choice([u for u in range(n_labels) if u != v]))
     adapt["source"] = src
     adapt["y_fb"] = y_fb
     adapt["verified"] = rng.random(n_adapt) < verify_rate

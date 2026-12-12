@@ -1,0 +1,65 @@
+\begin{table}[!htbp]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{3.0pt}
+\caption{Slice-level paired accuracy contrasts (points) with unadjusted pointwise 95\% seed-cluster bootstrap intervals ($B=4{,}000$) for mechanism checks (seeds 60--79; descriptive, not multiplicity-adjusted). Primary blocks report \texttt{Stack-Cal $-$ Method} (positive values favor \texttt{VMS-Stack-Cal}); the final block reports the auxiliary contrast \texttt{Uniform calibrated top-3-CV $-$ GLC}.}\label{tab:mech_breakdown_ci}
+\begin{tabular}{lrr}
+\toprule
+Slice & K4 & K16 \\
+\midrule
+\multicolumn{3}{l}{\emph{Stack-Cal minus Weighted hard vote}} \\
+Learner: BGE-base & $+0.25\;[0.19, 0.32]$ & $+0.27\;[0.16, 0.39]$ \\
+Learner: BGE-small & $+0.23\;[0.16, 0.30]$ & $+0.42\;[0.32, 0.52]$ \\
+Learner: TF-IDF & $+0.24\;[0.15, 0.33]$ & $+0.41\;[0.33, 0.49]$ \\
+Noise: context 20\% & $+0.17\;[0.09, 0.24]$ & $+0.19\;[0.12, 0.28]$ \\
+Noise: context 40\% & $+0.33\;[0.25, 0.41]$ & $+0.58\;[0.45, 0.73]$ \\
+Noise: source 40\% & $+0.34\;[0.22, 0.46]$ & $+0.51\;[0.38, 0.65]$ \\
+Noise: uniform 20\% & $+0.13\;[0.06, 0.20]$ & $+0.18\;[0.11, 0.26]$ \\
+\midrule
+\multicolumn{3}{l}{\emph{Stack-Cal minus Uniform calibrated top-3-CV}} \\
+Learner: BGE-base & $+0.27\;[0.15, 0.38]$ & $+0.26\;[0.16, 0.35]$ \\
+Learner: BGE-small & $+0.25\;[0.04, 0.44]$ & $+0.30\;[0.19, 0.41]$ \\
+Learner: TF-IDF & $+0.48\;[0.36, 0.60]$ & $+0.15\;[0.07, 0.23]$ \\
+Noise: context 20\% & $+0.33\;[0.19, 0.49]$ & $+0.31\;[0.20, 0.44]$ \\
+Noise: context 40\% & $+0.19\;[0.03, 0.36]$ & $+0.28\;[0.07, 0.48]$ \\
+Noise: source 40\% & $+0.38\;[0.22, 0.53]$ & $+0.12\;[-0.03, 0.26]$ \\
+Noise: uniform 20\% & $+0.42\;[0.28, 0.58]$ & $+0.24\;[0.10, 0.37]$ \\
+\midrule
+\multicolumn{3}{l}{\emph{Stack-Cal minus Majority vote of top-3-CV}} \\
+Learner: BGE-base & $+0.39\;[0.27, 0.51]$ & $+0.48\;[0.35, 0.62]$ \\
+Learner: BGE-small & $+0.45\;[0.21, 0.68]$ & $+0.61\;[0.52, 0.71]$ \\
+Learner: TF-IDF & $+0.62\;[0.47, 0.75]$ & $+0.44\;[0.37, 0.52]$ \\
+Noise: context 20\% & $+0.50\;[0.33, 0.69]$ & $+0.45\;[0.33, 0.59]$ \\
+Noise: context 40\% & $+0.33\;[0.14, 0.53]$ & $+0.63\;[0.45, 0.83]$ \\
+Noise: source 40\% & $+0.53\;[0.37, 0.70]$ & $+0.60\;[0.41, 0.77]$ \\
+Noise: uniform 20\% & $+0.58\;[0.43, 0.73]$ & $+0.36\;[0.24, 0.50]$ \\
+\midrule
+\multicolumn{3}{l}{\emph{Stack-Cal minus OOF-accuracy stacker}} \\
+Learner: BGE-base & $+0.02\;[-0.02, 0.07]$ & $+0.05\;[0.00, 0.11]$ \\
+Learner: BGE-small & $+0.01\;[-0.07, 0.09]$ & $+0.10\;[0.05, 0.14]$ \\
+Learner: TF-IDF & $+0.19\;[0.12, 0.25]$ & $0.00\;[-0.05, 0.05]$ \\
+Noise: context 20\% & $+0.05\;[-0.01, 0.12]$ & $+0.06\;[0.02, 0.09]$ \\
+Noise: context 40\% & $+0.05\;[-0.05, 0.15]$ & $+0.07\;[-0.01, 0.15]$ \\
+Noise: source 40\% & $+0.12\;[0.02, 0.23]$ & $+0.04\;[-0.04, 0.12]$ \\
+Noise: uniform 20\% & $+0.07\;[0.01, 0.15]$ & $+0.04\;[-0.02, 0.09]$ \\
+\midrule
+\multicolumn{3}{l}{\emph{Stack-Cal minus Shrunk weights ($0.8w+0.2u$)}} \\
+Learner: BGE-base & $-0.01\;[-0.05, 0.03]$ & $-0.02\;[-0.06, 0.02]$ \\
+Learner: BGE-small & $-0.02\;[-0.07, 0.02]$ & $+0.06\;[0.01, 0.10]$ \\
+Learner: TF-IDF & $+0.07\;[0.04, 0.10]$ & $-0.06\;[-0.10, -0.02]$ \\
+Noise: context 20\% & $+0.02\;[-0.01, 0.06]$ & $+0.03\;[-0.01, 0.07]$ \\
+Noise: context 40\% & $-0.03\;[-0.10, 0.03]$ & $-0.02\;[-0.09, 0.04]$ \\
+Noise: source 40\% & $+0.01\;[-0.04, 0.06]$ & $-0.06\;[-0.11, -0.01]$ \\
+Noise: uniform 20\% & $+0.05\;[0.01, 0.10]$ & $+0.01\;[-0.03, 0.06]$ \\
+\midrule
+\multicolumn{3}{l}{\emph{Auxiliary: Uniform calibrated top-3-CV minus GLC}} \\
+Learner: BGE-base & $+0.01\;[-0.26, 0.28]$ & $+0.01\;[-0.16, 0.19]$ \\
+Learner: BGE-small & $-0.23\;[-0.58, 0.06]$ & $+0.06\;[-0.18, 0.29]$ \\
+Learner: TF-IDF & $+0.08\;[-0.08, 0.26]$ & $+0.75\;[0.46, 1.05]$ \\
+Noise: context 20\% & $-0.50\;[-0.71, -0.30]$ & $-0.11\;[-0.26, 0.04]$ \\
+Noise: context 40\% & $+0.57\;[0.21, 0.90]$ & $+0.74\;[0.42, 1.09]$ \\
+Noise: source 40\% & $+0.38\;[0.02, 0.73]$ & $+0.57\;[0.29, 0.87]$ \\
+Noise: uniform 20\% & $-0.64\;[-0.92, -0.38]$ & $-0.10\;[-0.36, 0.15]$ \\
+\bottomrule
+\end{tabular}
+\end{table}

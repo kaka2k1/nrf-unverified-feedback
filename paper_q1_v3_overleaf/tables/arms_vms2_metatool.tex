@@ -1,0 +1,28 @@
+\begin{table}[!htbp]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{2.5pt}
+\caption{MetaTool. Mean change and loss cells compare with verified-only. Regret is the shortfall from the best menu entry on each seed's test set. Accuracy differences are in points. Parentheses give the unverified weight multiplier.}\label{tab:arms_vms2_metatool}
+\begin{tabular}{lrrrr}
+\toprule
+Method & $\Delta$ & Loss cells & Regret & Worst cell \\
+\midrule
+Verified-only & 0.00 & 0 & 1.27 & 2.02 \\
+Naive & -0.12 & 8 & 1.38 & 2.30 \\
+Verifier-corrected & +0.15 & 5 & 1.12 & 1.70 \\
+Source prior & +0.24 & 3 & 1.02 & 1.80 \\
+Ctx-EB & +0.27 & 1 & 0.99 & 1.75 \\
+CA-EB & +0.10 & 3 & 1.17 & 1.92 \\
+Small-loss & +0.19 & 3 & 1.08 & 1.97 \\
+Co-teaching-style & +0.11 & 3 & 1.15 & 2.15 \\
+Ctx-EB (0.25) & +0.23 & 1 & 1.04 & 1.88 \\
+Ctx-EB (0.5) & +0.35 & 2 & 0.91 & 1.67 \\
+Naive (0.25) & +0.15 & 4 & 1.12 & 1.95 \\
+Naive (0.5) & +0.12 & 4 & 1.15 & 1.98 \\
+Source prior (0.25) & +0.20 & 1 & 1.06 & 1.77 \\
+Source prior (0.5) & +0.28 & 2 & 0.99 & 1.62 \\
+VMS-1SE & +0.20 & 4 & 1.07 & 1.85 \\
+VMS-max & +0.27 & 5 & 1.00 & 1.73 \\
+\bottomrule
+\end{tabular}
+\end{table}

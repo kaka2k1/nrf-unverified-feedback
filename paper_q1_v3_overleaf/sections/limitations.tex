@@ -1,0 +1,53 @@
+\section{Discussion and limitations}
+
+The replication plan was self-registered immediately after the
+exploratory results. It assesses repeatability across draws from the
+same generator and splits of the same BFCL and MetaTool pools.
+BFCL seed IDs also recur from the earlier matched linear budget map. The menu and
+calibration procedure were developed on these tasks. The seed intervals
+condition on the item pools, and the fixed shrinkage rules already
+attain similar or lower regret on the two annotated benchmarks (\texttt{source\_prior@0.5} achieves $0.68$ vs.\ $0.87$ on fresh BFCL, and $0.66$ vs.\ $0.93$ in replication). The one-point
+noninferiority margin is substantial relative to their headroom.
+
+Stack-Cal itself has no theoretical guarantee. Its temperature and
+weight fits use the clean folds, while prediction uses full-data fits.
+The synthetic clean folds cover training domains, and the test target
+mixes seen and unseen domains. Shared TF-IDF features also use validation
+inputs in vocabulary construction; restricting the vocabulary to seed
+text lowers the TF-IDF Stack-Cal gain over VO under context noise
+($-2.50$ and $-4.58$ points at $K=4$ and $K=16$) but leaves most of it, while under uninformative feedback it removes the small TF-IDF gain at $K=4$ ($+0.41\to+0.03\;[-0.22, 0.27]$) but not at $K=16$ ($+0.59\to+0.48\;[0.09, 0.82]$); this control covers TF-IDF only, not the BGE encoders. The holdout guarantees apply to
+VMS-LTT and Stack-LTT only under independent, representative sampling
+and only to the frozen holdout-tested predictors (\texttt{ltt\_tested});
+the practical $h=0.5$ full-data refits deployed by \texttt{ltt\_full} have only empirical
+support and \emph{no finite-sample $\alpha$-control guarantee}. The uninformative-feedback and randomized-placebo controls answer
+different questions. The first still permits gains from clean-data
+ensembling. The second tests frozen predictions under exchangeability.
+Neither establishes a deployment guarantee for the refitted mixture.
+
+The synthetic gains concentrate in the higher-noise settings. On the
+four-action ablation grid the low-noise cells favor GLC, and the
+BGE-small slice has a paired interval spanning zero. Repeated splits
+of a fixed benchmark help characterize this variation but provide
+limited evidence about transfer. The base library also omits the
+robust-loss fit that surpasses it at sixteen actions. All slice-level
+intervals are descriptive.
+
+The primary synthetic generator confines systematic errors to
+source--domain--action cells, which a global GLC matrix can misspecify.
+The second author-designed generator introduces wording-dependent
+(lexical) noise that is not class-conditional, yet it remains a
+constructed rule rather than natural human feedback. The evaluated GLC
+implementation requires a common action vocabulary, while BFCL and
+MetaTool rank item-specific candidate sets. The evaluated outcome is
+tool-name accuracy; generalization to argument prediction, execution,
+human corrections, and multi-turn use remains open.
+
+Training cost grows with the number of folds and candidate fits, and
+the stack needs the weighted candidates at prediction time. For
+QLoRA, this would require serving multiple adapters. The supervised
+fine-tuning evaluations at 0.6B and 1.7B both use lookup selection over
+archived full fits from mixed hardware and optimization settings,
+predominantly returning verified-only. Hard-negative DPO covers two budgets under
+synthetic context noise using a separate recipe. Their accuracy
+comparison is descriptive, and calibrated stacking remains untested in
+language-model fine-tuning.

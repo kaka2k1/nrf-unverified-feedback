@@ -1,0 +1,61 @@
+This is BibTeX, Version 0.99e (TeX Live 2026)
+Capacity: max_strings=200000, hash_size=200000, hash_prime=170003
+The top-level auxiliary file: main.aux
+The style file: elsarticle-num.bst
+Database file #1: refs.bib
+Warning--empty pages in patil2024gorilla
+Warning--empty pages in qin2024toolllm
+Warning--empty pages in hendrycks2018glc
+Warning--empty pages in metatool
+Warning--empty pages in veit2017learning
+Warning--empty pages in zhang2018gce
+Warning--empty pages in li2020dividemix
+Warning--empty pages in han2018coteaching
+Warning--empty pages in shu2019mwn
+Warning--empty pages in kull2019dirichlet
+Warning--empty pages in rodrigues2018crowds
+Warning--empty pages in rafailov2023dpo
+Warning--empty pages in dettmers2023qlora
+Warning--empty pages in wei2022cifarn
+You've used 51 entries,
+            2952 wiz_defined-function locations,
+            969 strings with 16475 characters,
+and the built_in function-call counts, 20406 in all, are:
+= -- 1877
+> -- 750
+< -- 35
++ -- 284
+- -- 233
+* -- 1517
+:= -- 2633
+add.period$ -- 67
+call.type$ -- 51
+change.case$ -- 51
+chr.to.int$ -- 0
+cite$ -- 65
+duplicate$ -- 721
+empty$ -- 2325
+format.name$ -- 281
+if$ -- 5308
+int.to.chr$ -- 0
+int.to.str$ -- 51
+missing$ -- 47
+newline$ -- 202
+num.names$ -- 51
+pop$ -- 423
+preamble$ -- 1
+purify$ -- 0
+quote$ -- 0
+skip$ -- 1340
+stack$ -- 0
+substring$ -- 1076
+swap$ -- 278
+text.length$ -- 35
+text.prefix$ -- 0
+top$ -- 0
+type$ -- 0
+warning$ -- 14
+while$ -- 130
+width$ -- 53
+write$ -- 507
+(There were 14 warnings)

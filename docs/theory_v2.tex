@@ -1,0 +1,426 @@
+% Requires amsmath, amssymb, amsthm and the paper's proposition environment.
+\section{Verification Exchange Rates for Symmetric Categorical Noise}
+\label{sec:nrf-v2-theory}
+
+\paragraph{Setup.}
+In a context let the true labels be independent draws from a probability
+vector \(p\in\mathbb R^K\), \(K\ge2\). A source keeps the true label with
+probability \(1-\eta\), and otherwise draws uniformly from the \(K-1\)
+incorrect labels. Channel draws are independent across items conditional
+on the true labels. Verification chooses \(m\ge1\) items independently
+of the labels and channels, revealing both labels on each. The remaining
+\(l=n-m\) items reveal the noisy label alone. All calculations condition
+on the verified set and, when applicable, on source assignments and
+counts. Put
+\[
+ \begin{gathered}
+ u=\mathbf 1/K,\quad \theta=p-u,\quad A_K=1-1/K,\quad r=\|\theta\|^2,\\
+ b=1-\eta/A_K,\quad q=u+b\theta,\quad V=A_K-r,\quad U=A_K-b^2r .
+ \end{gathered}
+\]
+Here \(q\) is the reported-label distribution. Indeed,
+\(q_j=(1-\eta)p_j+\eta(1-p_j)/(K-1)\). Write \(e_y\) for the one-hot vector
+of label \(y\). The centered clean and noisy vectors have expectations
+\(\theta\) and \(b\theta\), and covariance traces \(V\) and \(U\) since
+\(\operatorname{tr}\operatorname{Cov}(e_Y)=1-\|p\|^2\).
+Assume \(V>0\), so verified-only estimation has positive risk. Define
+\[
+ X=\sum_{i\ \mathrm{verified}}(e_{Y_i}-u),\qquad
+ Z=\sum_{i\ \mathrm{unverified}}(e_{\widetilde Y_i}-u),\qquad \rho=m/n .
+\]
+An estimate of \(\theta\) yields an estimate of \(p\) by adding \(u\).
+The loss is squared Euclidean error before any projection onto the simplex.
+Verified-only estimation with \(k>0\) items has summed MSE \(V/k\).
+For mixed risk \(M\), matching this curve at a real count gives
+\(k_{\mathrm{eq}}=V/M\) and \(R_{\mathrm{MSE}}=k_{\mathrm{eq}}/m\).
+
+\subsection{Exact MSE with known reliability}
+
+\begin{proposition}[Categorical mean estimation]
+\label{prop:nrf-v2-mean}
+With \(b\) known, the least-squares estimator
+\(\widehat\theta=(X+bZ)/(m+lb^2)\) has
+\[
+ M_{\mathrm{LS}}=\frac{mV+lb^2U}{(m+lb^2)^2},\qquad
+ R_{\mathrm{LS}}=\frac{(1+x)^2}{1+cx},
+ \quad x=\frac{l}{m}b^2,\quad c=U/V.
+\]
+The minimum risk among unbiased estimators formed by scalar linear
+combinations of the two sample means is
+\[
+ M_*=\frac{V}{m+lb^2 V/U},\qquad
+ R_*=1+\frac{1-\rho}{\rho}\frac{b^2V}{U}.
+\]
+The optimal coefficients use the true covariance traces. For \(l>0\)
+and \(b\ne0\), \(R_*>1\) and it decreases strictly in \(\rho\) at fixed
+\(p,b\). At the chance channel \(\eta=A_K\) both rates equal one.
+
+For least squares with \(l>0,\ b\ne0\), the exact condition for
+\(R_{\mathrm{LS}}>1\) is
+\begin{equation}
+ (r+(l/m)V)b^2>2r-A_K .
+ \label{eq:nrf-v2-ls-break}
+\end{equation}
+For \(r\le A_K/2\) this holds throughout the invertible channel range,
+and \(R_{\mathrm{LS}}\) decreases strictly in \(\rho\). When
+\(h_0=r/A_K>1/2\), define
+\[
+ b_{\min}=\sqrt{\frac{2h_0-1}{h_0+(l/m)(1-h_0)}} .
+\]
+On the better-than-chance branch \(0\le\eta<A_K\), equality occurs at
+\(\eta_{\mathrm{LS}}=A_K(1-b_{\min})\), and least squares gains for
+\(\eta<\eta_{\mathrm{LS}}\). At fixed \(h_0\) and \(l/m\) this threshold
+rises with \(K\), as does the chance value \(A_K\). For a known
+worse-than-chance channel, the criterion in \eqref{eq:nrf-v2-ls-break}
+uses \(b^2\) unchanged.
+\end{proposition}
+
+\begin{proof}
+The means of \(X,Z\) are \(m\theta,lb\theta\), and their covariance traces
+are \(mV,lU\). Independence gives the least-squares risk after dividing
+the trace by the squared denominator. Taking \(V/(mM_{\mathrm{LS}})\)
+gives the displayed rate. For invertible \(b\) and \(l>0\), \(X/m\) and
+\(Z/(lb)\) are independent unbiased estimates with traces \(V/m\) and
+\(U/(lb^2)\). An unbiased scalar linear combination for all \(p\) has
+coefficients \(t,1-t\). Minimizing its risk
+\(t^2V/m+(1-t)^2U/(lb^2)\) gives weights proportional to the inverse
+traces, yielding \(M_*\). If \(b=0\), the noisy vector has mean zero
+regardless of \(p\), so zero weight minimizes risk. If \(l=0\), both
+risks are \(V/m\). When \(r=0\), \(U=V\) and least squares attains \(M_*\).
+
+When \(x>0\), \(R_{\mathrm{LS}}-1\) has the sign of \(2+x-c\).
+Substituting \(U,V\) yields \eqref{eq:nrf-v2-ls-break}. If
+\(r\le A_K/2\), then \(1\le c\le2\) and the derivative with respect to
+\(x\) is \((1+x)(2-c+cx)/(1+cx)^2>0\) for \(x>0\).
+The variable \(x\) decreases strictly with \(\rho\). For
+\(h_0>1/2\), \(0<b_{\min}<1\), and the threshold follows by solving
+\(b=b_{\min}\). The expression for \(R_*\) directly gives its monotonicity.
+\end{proof}
+
+\subsection{Mode decisions and test accuracy at known reliability}
+
+Suppose that \(p\) has a unique mode \(*\). Predict
+\(\widehat j=\operatorname{argmax}_j(X_j+bZ_j)\), choosing uniformly
+among tied maximizers. For an independent true test label the population
+accuracy is \(A_{\rm mix}=\mathbb E[p_{\widehat j}]\). With
+\(\Delta_j=p_*-p_j>0\) for \(j\ne *\), the accuracy regret is
+\(p_*-A_{\rm mix}=\sum_{j\ne *}\Delta_j\Pr(\widehat j=j)\).
+Thus regret and the probability of choosing the wrong mode are distinct
+losses, with
+\(\Delta_{\min}\Pr(\widehat j\ne*)\le p_*-A_{\rm mix}
+ \le\Delta_{\max}\Pr(\widehat j\ne*)\).
+
+Let \(C_p(k)\) be the accuracy of clean-only plurality on \(k\) labels,
+with uniform tie-breaking and \(C_p(0)=1/K\). Interpolate the integer
+values linearly, except that the binary results below interpolate from
+zero through the odd clean counts and extend flat to \(n\) if \(n\) is
+even. With \(A_{\rm mix}\) in the range of \(C_p\) on \([0,n]\), define
+\begin{equation}
+ k_{\rm eq}=\inf\{k\in[0,n]:C_p(k)\ge A_{\rm mix}\},\qquad
+ R_{\rm acc}=\frac{\rho_{\rm eq}}{\rho}=\frac{k_{\rm eq}}{m},
+ \qquad \rho_{\rm eq}=\frac{k_{\rm eq}}{n}.
+ \label{eq:nrf-v2-acc-rate}
+\end{equation}
+Below the baseline range the matching rate is undefined.
+
+The clean curve is nondecreasing. To see this, consider a prior uniform
+over permutations of \(p\). Given counts \(c_j\), pair each permuted
+parameter with its swap at positions \(i,j\). In the posterior numerator
+for \(\mathbb E[p_i-p_j\mid c]\), the paired contribution has the sign
+of \(c_i-c_j\), because
+\((p_i-p_j)(p_i^{c_i}p_j^{c_j}-p_j^{c_i}p_i^{c_j})\) has that sign or is
+zero. This holds for positive probabilities, and continuity extends
+the resulting expected-accuracy inequalities to boundary points.
+Hence plurality maximizes posterior expected accuracy under this prior.
+Its expected accuracy is the same on every permutation by equivariance.
+With more clean observations one can ignore the extras, so the Bayes
+optimal accuracy is nondecreasing. Given \(n\) clean labels one can
+simulate the known channel on the
+appropriate items and use the mixed rule. This construction is
+equivariant, so its prior-average accuracy is again its accuracy at \(p\)
+and \(A_{\rm mix}\le C_p(n)\).
+
+\begin{proposition}[Error bounds and exact decision risks]
+\label{prop:nrf-v2-accuracy}
+Put \(I=m+lb^2\). The mode error and accuracy regret satisfy
+\begin{align*}
+ \Pr(\widehat j\ne*)&\le
+ \min\!\left\{1,\ \sum_{j\ne *}\exp(-I\Delta_j^2/2)\right\},\\
+ p_*-A_{\rm mix}&\le
+ \min\!\left\{\Delta_{\max},\ \sum_{j\ne *}\Delta_j
+                                      \exp(-I\Delta_j^2/2)\right\}.
+\end{align*}
+Inverting the clean accuracy curve at the certified lower accuracy
+\(p_*\) minus the regret bound yields a lower bound on \(R_{\rm acc}\)
+where \(R_{\rm acc}\) is defined. If that lower accuracy is below the
+curve, the lower bound on the count is zero. Matching the raw
+Hoeffding envelopes at the same \(p\) instead gives
+\[
+ R_{\rm H}=\frac{I}{m}=1+b^2\frac{1-\rho}{\rho}.
+\]
+This is an exchange rate for the bounds. It is strictly decreasing in
+\(\rho\) for \(b\ne0\).
+
+For exact finite-sample evaluation, let the independent count vectors
+\(C,D\) have distributions \(\operatorname{Mult}(m,p)\) and
+\(\operatorname{Mult}(l,q)\). Define \(\pi_j(C,D)\) as the uniform
+probability on the maxima of \(C+bD\). The exact decision error is
+\(\mathbb E[1-\pi_*(C,D)]\), and the exact accuracy is
+\(\mathbb E[\sum_j p_j\pi_j(C,D)]\); both are finite multinomial sums.
+In the binary case let \(p_1=P>1/2\), \(q_1=Q=1/2+b(P-1/2)\), and
+\(\psi(t)=\mathbf 1[t<0]+\mathbf 1[t=0]/2\). Then the exact error is
+\[
+ E_{m,l}=\sum_{i=0}^{m}\sum_{j=0}^{l}
+ \binom mi P^i(1-P)^{m-i}\binom lj Q^j(1-Q)^{l-j}
+ \psi(2i-m+b(2j-l)),
+\]
+and \(A_{\rm mix}=P-(2P-1)E_{m,l}\). Thus the exact accuracy
+rate follows by inverting the clean majority error curve at \(E_{m,l}\).
+\end{proposition}
+
+\begin{proof}
+For a competitor \(j\), the difference between the mode score and
+the competitor's score is a sum of independent variables with mean
+\(I\Delta_j\). Each clean summand has range length \(2\); each noisy
+summand has range length \(2|b|\). Hoeffding's inequality
+(Hoeffding, 1963, Theorem 2) bounds the probability that the difference
+is nonpositive by \(\exp(-I\Delta_j^2/2)\). A union bound gives the
+first result, while summing the individual bounds with weights
+\(\Delta_j\) gives the second. Monotone inversion gives the lower
+bound on the rate. In the clean raw envelopes replace \(I\) by \(k\).
+The raw sums are strictly decreasing in \(k\), so equality is attained
+exactly at \(k=I\). Finally, conditioning on the two count vectors
+yields the exact formula, including ties. In the binary case a wrong
+choice of the mode costs \(2P-1\) in test accuracy.
+\end{proof}
+
+\begin{proposition}[When the exact accuracy rate is monotone]
+\label{prop:nrf-v2-monotonic-accuracy}
+For binary labels, \(R_{\rm acc}\) need not decrease with \(\rho\)
+at finite \(n\), even at known reliability. At \(n=3\), \(P=7/10\)
+and \(b=1/2\), it equals \(99/100\) at \(m=1\) and \(1\) at \(m=3\).
+
+A sufficient finite-sample condition uses odd \(n\ge3\) and reliability
+\(b=1-2\eta\) near one. Let \(E_0(k)\) be the interpolated clean
+majority error curve at \(P\). If
+\[
+ 2n\eta<1,\qquad n\eta(2P-1)<E_0(n-1)-E_0(n),
+\]
+then \(R_{\rm acc}\) decreases strictly for \(m=1,\dots,n\).
+
+A different condition gives monotonicity of the limiting rate.
+Fix \(0<|b|<1\) and \(\delta>0\), and take a sequence with
+\(2P_n-1=\delta/\sqrt n\) and \(m/n\to\rho_0\in(0,1)\). Then
+\[
+ E_{m,l}\longrightarrow
+ \Phi\!\left(-\delta\sqrt{\rho_0+(1-\rho_0)b^2}\right),\qquad
+ R_{\rm acc}\longrightarrow 1+b^2(1-\rho_0)/\rho_0,
+\]
+where \(\Phi\) is the standard normal distribution function. The
+limiting rate decreases strictly in \(\rho_0\).
+\end{proposition}
+
+\begin{proof}
+For odd \(k=2h+1\), if \(B\sim\operatorname{Bin}(k,P)\), adding two
+clean items reduces error by
+\(P^2\Pr(B=h)-(1-P)^2\Pr(B=h+1)
+ =P(2P-1)\Pr(B=h)>0\).
+With uniform ties, adding just one clean item changes the error by
+zero, since
+\(P\Pr(B=h)=(1-P)\Pr(B=h+1)\). At zero the error is \(1/2\).
+This gives strict interpolation between odd knots and explains why
+the even counts can be omitted, using the stated convention.
+
+For the counterexample, \(Q=3/5\); with one clean item, the decision
+follows that item unless both noisy items disagree, in which case
+there is a tie. Its error is
+\((1-P)(1-Q^2/2)+P(1-Q)^2/2=151/500\).
+The clean errors at counts \(0,1,3\) are \(1/2,3/10,27/125\)
+respectively. Interpolation gives \(k_{\rm eq}=99/100\) at
+\(m=1\), and \(k_{\rm eq}=3\) at \(m=3\).
+
+Under the near-clean conditions the weighted vote differs from the
+unweighted vote on the observed labels by at most \(2n\eta<1\),
+while an odd unweighted vote has absolute value at least one.
+They therefore make the same decision. A coupling based on common
+uniform draws compares its noisy successes with clean ones:
+\(Q=P-\eta(2P-1)\), and the probability that any vote changes is
+at most \(l(P-Q)\). Consequently
+\(E_0(n)\le E_{m,l}\le E_0(n)+l(P-Q)<E_0(n-1)\).
+This gives \(n-1<k_{\rm eq}\le n\) at every budget. For
+\(1\le m<n\), \((n-1)/m\ge n/(m+1)\), which implies the strict
+decrease.
+
+For the local alternative, the signed weighted vote has expectation
+\(I\delta/\sqrt n\) and variance
+\[
+ m(1-\delta^2/n)+lb^2(1-b^2\delta^2/n).
+\]
+Writing \(\kappa=\rho_0+(1-\rho_0)b^2\), \(I/n\to\kappa>0\).
+Centered summands are bounded, so the Lindeberg condition holds as
+the total standard deviation grows as \(\sqrt{n\kappa}\).
+The triangular-array central limit theorem and continuity of the
+normal distribution at the decision boundary give the error limit
+including ties. The same argument for clean \(k\) with \(k/n\to t>0\)
+gives \(E_0(k)\to\Phi(-\delta\sqrt t)\). Fix
+\(0<\varepsilon<\min\{\kappa,1-\kappa\}\) and choose clean odd counts
+with fractions tending to \(\kappa-\varepsilon\) and
+\(\kappa+\varepsilon\). Their errors strictly bracket the mixed
+error eventually by continuity and strict decrease of the limit.
+The inverse count therefore satisfies \(k_{\rm eq}/n\to\kappa\).
+Division by \(m/n\) gives the result.
+\end{proof}
+
+\subsection{Estimated reliability across sources and contexts}
+
+Within a context, let \(S\) sources have common true-label law \(p\),
+and symmetric channels with parameters \(b_s\) and accuracies
+\(a_s=1/K+A_Kb_s\). The source assignments are fixed or independent
+of the true labels and channel draws. Each source sees disjoint
+items, \(m_s\ge1\) verified and \(l_s\ge0\) unverified, with
+\(m=\sum_s m_s\), \(l=\sum_s l_s\). Write \(q_s=u+b_s\theta\),
+\(U_s=A_K-b_s^2r\), and \(Z_s\) for the centered unverified sum
+in source \(s\). Suppose all \(b_s\) lie strictly inside a fixed
+interval \([d,h]\) with \(0<d<h<1\). Let \(J_s\) be the agreement
+count among verified pairs. With fixed nonnegative pseudocounts
+\(\alpha_s,\beta_s\), define
+\[
+ \widehat a_s=\frac{J_s+\alpha_s}{m_s+\alpha_s+\beta_s},\qquad
+ W_s=\operatorname{clip}_{[d,h]}
+      \left(\frac{\widehat a_s-1/K}{A_K}\right).
+\]
+Zero pseudocounts give clipped plug-in and positive pseudocounts
+give a clipped transform of the Beta posterior mean. This models
+cellwise calibration with fixed shrinkage targets. The estimator uses
+the unverified reported labels and the verified pairs.
+
+\begin{proposition}[Finite-sample calibration penalty]
+\label{prop:nrf-v2-calibration}
+Define the estimator and its conditional risk terms by
+\begin{align*}
+ D(w)&=m+\sum_s l_s w_s^2, &
+ \widehat\theta_w&=\frac{X+\sum_s w_s Z_s}{D(w)},\\
+ G(w)&=\frac{mV+\sum_s l_s w_s^2 U_s}{D(w)^2}, &
+ H(w)&=\frac{\sum_s l_s w_s(b_s-w_s)}{D(w)} .
+\end{align*}
+The exact summed MSE is
+\[
+ M=\mathbb E[G(W)]+r\,\operatorname{Var}(H(W))
+                   +r\,(\mathbb E[H(W)])^2 .
+\]
+The expectations are finite sums over independent
+\(J_s\sim\operatorname{Bin}(m_s,a_s)\).
+The reliability-induced variance is \(r\operatorname{Var}(H(W))\).
+The last term is squared unconditional bias. The rate is below one
+exactly when
+\[
+ r\,\mathbb E[H(W)^2]>V/m-\mathbb E[G(W)] .
+\]
+Across disjoint contexts \(c\), assign evaluation weights
+\(\omega_c\ge0\) summing to one and preserve the verified allocation
+proportions along the hypothetical clean-only curve. Then the overall
+rate is
+\[
+ R_{\rm contexts}
+   =\frac{\sum_c\omega_c V_c/m_c}{\sum_c\omega_c M_c}.
+\]
+\end{proposition}
+
+\begin{proof}
+For a given verified item, agreement is a Bernoulli variable with
+probability \(a_s\) for every true label. Thus the vector of verified
+agreement indicators is independent of the clean label vectors
+and the unverified observations. Conditional on \(W\), the sums \(X,Z_s\)
+remain mutually independent with their original means and covariance
+traces. Their weighted combination has conditional squared error
+\(G(W)+rH(W)^2\), because its conditional bias is \(\theta H(W)\).
+Decomposing \(\mathbb E[H(W)^2]\) gives the three terms. Comparing
+with \(V/m\) proves the criterion. Multiplying every context's
+verified count by \(R\) divides its clean-only risk by \(R\).
+Matching the weighted sum of these risks to the mixed risk gives
+the stated rate.
+\end{proof}
+
+\begin{proposition}[Large-sample calibration cost]
+\label{prop:nrf-v2-calibration-limit}
+Fix \(S,p,b_s\) and the pseudocounts and clipping interval. Let
+\(m\to\infty\), \(m/n\to\rho_0\in[0,1]\),
+\(m_s/m\to\lambda_s>0\) and \(l_s/n\to t_s\), where
+\(\sum_s t_s=1-\rho_0\). Define
+\[
+ \begin{gathered}
+ D_0=\rho_0+\sum_s t_s b_s^2,\quad
+ \gamma_s=\frac{t_s b_s}{D_0},\quad
+ \tau_s^2=\frac{a_s(1-a_s)}{A_K^2},\\
+ L_{\mathrm{sampling}}=
+ \frac{\rho_0(\rho_0 V+\sum_s t_s b_s^2 U_s)}{D_0^2}.
+ \end{gathered}
+\]
+Then
+\begin{align*}
+ mM &\longrightarrow L_{\mathrm{sampling}}+L_{\mathrm{calibration}},\\
+ L_{\mathrm{calibration}}&=r\sum_s\frac{\gamma_s^2\tau_s^2}{\lambda_s}, &
+ m r (\mathbb E[H(W)])^2&\longrightarrow0 .
+\end{align*}
+In particular, whenever \(L_{\mathrm{sampling}}+
+L_{\mathrm{calibration}}>V\), the rate eventually falls below one.
+A strict reverse inequality yields eventual gain. At \(\rho_0=0\)
+and \(r>0\), \(R_{\rm MSE}\to V/L_{\mathrm{calibration}}\), so the
+sparse-budget loss condition is \(L_{\mathrm{calibration}}>V\).
+At \(r=0\), \(nM\to A_K/D_0\); consequently
+\(\rho R_{\rm MSE}\to D_0\) even at \(\rho_0=0\).
+\end{proposition}
+
+\begin{proof}
+Before clipping, the transformed posterior mean differs from \(b_s\)
+by a centered scaled binomial count and a deterministic drift
+\(O(m_s^{-1})\). Its variance multiplied by \(m_s\) converges to
+\(\tau_s^2\), and its fourth centered-at-\(b_s\) moment is
+\(O(m_s^{-2})\). The fourth-moment rate follows by expanding the fourth
+power of a sum of independent centered Bernoulli variables.
+Only single fourth moments and pairs of second moments survive. Clipping
+changes the raw value only on the event that its deviation exceeds
+the fixed distance of \(b_s\) from the boundary. That event has
+probability \(O(m_s^{-2})\) by the fourth-moment bound, and raw
+and clipped values are uniformly bounded. It follows that
+\(m_s\operatorname{Var}(W_s)\to\tau_s^2\),
+\(\mathbb E[W_s-b_s]=O(m_s^{-1})\), and
+\(\mathbb E[(W_s-b_s)^4]=O(m_s^{-2})\).
+
+On the clipping box \(D(w)/n\) is bounded below by \(d^2\).
+The normalized ratios defining \(nG\) are uniformly bounded.
+Using \(W_s\to b_s\) in probability therefore gives
+\(m\mathbb E[G(W)]\to L_{\mathrm{sampling}}\).
+A Taylor expansion of \(H\) on that box gives
+\[
+ H(W)=-\sum_s\frac{l_s b_s}{D(b)}(W_s-b_s)
+                        +O(\|W-b\|^2).
+\]
+The second derivatives are bounded uniformly because the ratios
+\(l_s/n,m/n\) are bounded and \(D(w)/n\ge d^2\). The squared remainder
+has expectation \(O(m^{-2})\), since \(S\) is fixed and each asymptotic
+\(\lambda_s\) is positive. Independence of the \(W_s\) makes the variance
+of the linear term a sum. Multiplying by \(m\) and passing to the
+limit yields \(\sum_s\gamma_s^2\tau_s^2/\lambda_s\).
+The cross term with the remainder tends to zero by Cauchy--Schwarz.
+The mean of \(H(W)\) is \(O(m^{-1})\) by the drift and second-moment
+bounds, which proves the squared-bias limit. The inequalities for
+\(R_{\rm MSE}\) now follow from \(V/(mM)\). If \(r=0\), then
+\(G(W)=A_K/D(W)\), so bounded convergence in probability gives the
+finer limit for \(nM\).
+\end{proof}
+
+\paragraph{Scope of the results.}
+The MSE formulas concern the displayed estimators and the accuracy
+results concern a single-context classifier that predicts one
+constant label. The sub-unit rate from calibration is a comparison
+with verified-only for that plug-in estimator. It gives no
+impossibility result for learning from the unverified pool.
+The model treats disagreements as symmetric and source assignments
+as independent of the labels within the context. It leaves
+data-dependent verification, estimated hierarchical shrinkage
+hyperparameters, and trained models' generalization curves outside
+the propositions. The companion simulation uses observed clean and
+reported-label count distributions and agreement counts. It checks
+exact risks, bound slack and finite-sample deviations from limits
+under these assumptions.

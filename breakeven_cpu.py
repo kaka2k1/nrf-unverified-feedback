@@ -42,7 +42,7 @@ EMB_MODELS = {"bge_small": "BAAI/bge-small-en-v1.5", "bge_base": "BAAI/bge-base-
 EMB = {}
 
 
-def embed_texts(texts, name, cache_dir, bs=64):
+def embed_texts(texts, name, cache_dir, bs=64, sort_by_length=False):
     """CLS-pooled, L2-normalised sentence embeddings (bge convention), cached on disk."""
     import torch
     from transformers import AutoModel, AutoTokenizer
@@ -52,6 +52,8 @@ def embed_texts(texts, name, cache_dir, bs=64):
         z = np.load(path, allow_pickle=True)
         have = dict(zip(z["texts"].tolist(), z["emb"]))
     todo = sorted(set(texts) - set(have))
+    if sort_by_length:
+        todo.sort(key=len)
     if todo:
         torch.set_num_threads(2)
         tok = AutoTokenizer.from_pretrained(EMB_MODELS[name])
@@ -88,18 +90,18 @@ def stack(a, b):
     return vstack([a, b]) if issparse(a) else np.vstack([a, b])
 
 
-def proba4(clf, X):
-    p = np.zeros((X.shape[0], 4))
+def proba4(clf, X, n_labels=4):
+    p = np.zeros((X.shape[0], n_labels))
     p[:, clf.classes_] = clf.predict_proba(X)
     return p
 
 
-def self_train_weights(kind, Xs, ys, Xa, obs, tau, gamma):
+def self_train_weights(kind, Xs, ys, Xa, obs, tau, gamma, n_labels=4):
     """Pseudo-label the unverified inputs with a model trained on seed + verified items; feedback labels ignored."""
     ver = obs.verified.to_numpy().astype(bool)
     yv = obs.y_ver.to_numpy()
     clf = fit(kind, stack(Xs, Xa[ver]), np.r_[ys, yv[ver]])
-    p = proba4(clf, Xa)
+    p = proba4(clf, Xa, n_labels)
     q = p.max(1)
     lab = np.where(ver, yv, p.argmax(1))
     w = np.where(ver, 1.0, np.where(q >= tau, q ** gamma, 0.0))

@@ -1,0 +1,20 @@
+\begin{table}[!htbp]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{2.5pt}
+\caption{Pooled \texttt{VMS-Stack-Cal} accuracy contrasts (points) with 95\% percentile intervals, written as \texttt{Stack-Cal $-$ Reference} (positive values favor \texttt{VMS-Stack-Cal}). The paired differences give equal weight to cells. Each of 4,000 bootstrap draws resamples the 20 seeds jointly across cells within a testbed. All lower bounds versus verified-only (VO) exceed the $-1$ point noninferiority margin. GLC is available only on the synthetic grids.}\label{tab:stack_pooled}
+\begin{tabular}{lllrr}
+\toprule
+Seed block & Testbed & Cells & Stack-Cal $-$ VO [95\% CI] & Stack-Cal $-$ GLC [95\% CI] \\
+\midrule
+Exploratory & Synthetic 4 & 48 & $+7.62\;[7.22, 8.04]$ & $+0.32\;[0.09, 0.54]$ \\
+Exploratory & Synthetic 16 & 48 & $+19.63\;[18.55, 20.73]$ & $+0.61\;[0.43, 0.81]$ \\
+Exploratory & BFCL & 4 & $+0.37\;[-0.07, 0.82]$ & \textemdash \\
+Exploratory & MetaTool & 12 & $+0.40\;[0.20, 0.62]$ & \textemdash \\
+Replication & Synthetic 4 & 48 & $+7.50\;[6.73, 8.30]$ & $+0.41\;[0.20, 0.64]$ \\
+Replication & Synthetic 16 & 48 & $+19.38\;[18.74, 20.01]$ & $+0.67\;[0.48, 0.89]$ \\
+Replication & BFCL & 4 & $+0.81\;[0.35, 1.28]$ & \textemdash \\
+Replication & MetaTool & 12 & $+0.47\;[0.29, 0.63]$ & \textemdash \\
+\bottomrule
+\end{tabular}
+\end{table}
